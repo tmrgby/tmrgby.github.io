@@ -1,0 +1,3981 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>מערכת ניהול שמירות</title>
+    <style>
+      :root {
+        /* Modern color palette */
+        --primary: #5b21b6;
+        --primary-hover: #4c1d95;
+        --primary-light: #ede9fe;
+        --secondary: #64748b;
+        --secondary-hover: #475569;
+        --success: #10b981;
+        --success-hover: #059669;
+        --danger: #ef4444;
+        --danger-hover: #dc2626;
+        --warning: #f59e0b;
+        --warning-light: #fef3c7;
+        --background: #f8fafc;
+        --surface: #ffffff;
+        --surface-hover: #f1f5f9;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --text-muted: #94a3b8;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1),
+          0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --radius: 0.75rem;
+        --radius-sm: 0.5rem;
+        --radius-lg: 1rem;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          "Helvetica", "Arial", sans-serif;
+        background-color: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+        font-size: 15px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+
+      /* Typography */
+      h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        text-align: center;
+        margin-bottom: 2rem;
+        letter-spacing: -0.025em;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      /* Tabs - Modern navigation style */
+      .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        padding: 0.5rem;
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .tabs::-webkit-scrollbar {
+        height: 0;
+      }
+
+      .tab {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+        position: relative;
+      }
+
+      .tab:hover {
+        color: var(--text-primary);
+        background: var(--surface-hover);
+      }
+
+      .tab.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Cards - Modern card design */
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        transition: all 0.2s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow);
+      }
+
+      /* Buttons - Modern button styles */
+      button {
+        padding: 0.625rem 1.25rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        line-height: 1;
+      }
+
+      button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button.secondary {
+        background: var(--secondary);
+      }
+
+      button.secondary:hover {
+        background: var(--secondary-hover);
+      }
+
+      button.danger {
+        background: var(--danger);
+      }
+
+      button.danger:hover {
+        background: var(--danger-hover);
+      }
+
+      button.success {
+        background: var(--success);
+      }
+
+      button.success:hover {
+        background: var(--success-hover);
+      }
+
+      button.outline {
+        background: transparent;
+        border: 1.5px solid var(--border);
+        color: var(--text-primary);
+      }
+
+      button.outline:hover {
+        background: var(--surface-hover);
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      /* Icon Buttons */
+      .icon-button {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 1.125rem;
+        color: var(--text-secondary);
+        transition: all 0.2s ease;
+      }
+
+      .icon-button:hover {
+        background: var(--surface-hover);
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-1px);
+      }
+
+      .icon-button.danger:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      /* Form Elements */
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        background: var(--surface);
+        transition: all 0.2s ease;
+        font-family: inherit;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      /* Guards List - Modern list design */
+      .guard-list {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .guard-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        background: var(--background);
+        border-radius: var(--radius);
+        transition: all 0.2s ease;
+        border: 1.5px solid var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .guard-item::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--primary);
+        transform: scaleY(0);
+        transition: transform 0.2s ease;
+      }
+
+      .guard-item:hover {
+        background: var(--surface);
+        border-color: var(--primary);
+        transform: translateX(-2px);
+      }
+
+      .guard-item:hover::before {
+        transform: scaleY(1);
+      }
+
+      .guard-item.regular::before {
+        background: var(--primary);
+      }
+
+      .guard-item.reinforcement::before {
+        background: var(--secondary);
+      }
+
+      .guard-name {
+        flex: 1;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .guard-status {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* Status Badges */
+      .status-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .status-badge.home {
+        background: var(--success);
+        color: white;
+      }
+
+      .status-badge.duty {
+        background: var(--warning);
+        color: white;
+      }
+
+      /* Shifts - Modern shift display */
+      .shift-item {
+        padding: 1.25rem;
+        background: var(--surface);
+        border-radius: var(--radius);
+        margin-bottom: 0.75rem;
+        position: relative;
+        border: 1.5px solid var(--border);
+        transition: all 0.2s ease;
+      }
+
+      .shift-item:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .shift-item.past {
+        opacity: 0.6;
+        background: var(--background);
+      }
+
+      .shift-item.current {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        box-shadow: var(--shadow);
+      }
+
+      .shift-item.rotation-day {
+        border-color: var(--warning);
+        background: var(--warning-light);
+      }
+
+      .shift-time {
+        font-weight: 600;
+        font-size: 1.125rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .shift-guards {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .shift-guard {
+        padding: 0.5rem 0.875rem;
+        background: var(--background);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--border);
+      }
+
+      .shift-guard.regular {
+        background: var(--primary-light);
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .shift-guard.reinforcement {
+        background: var(--surface-hover);
+        border-color: var(--secondary);
+        color: var(--secondary);
+      }
+
+      /* Date Navigation */
+      .date-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: var(--background);
+        border-radius: var(--radius);
+      }
+
+      .date-display {
+        font-weight: 600;
+        font-size: 1.125rem;
+        color: var(--text-primary);
+      }
+
+      .nav-buttons {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      /* Rotation Status */
+      .rotation-status {
+        background: linear-gradient(
+          135deg,
+          var(--primary-light),
+          var(--surface)
+        );
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border);
+      }
+
+      .rotation-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+      }
+
+      .rotation-info span:last-child {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      /* Modal - Modern modal design */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        animation: fadeIn 0.2s ease;
+      }
+
+      .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .modal-content {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        max-width: 500px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideIn 0.3s ease;
+        box-shadow: var(--shadow-lg);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-30px) scale(0.95);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .close-button {
+        width: 2rem;
+        height: 2rem;
+        background: var(--background);
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 1.25rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .close-button:hover {
+        background: var(--surface-hover);
+        color: var(--text-primary);
+      }
+
+      /* Quick Actions - Floating action buttons */
+      .quick-copy {
+        position: fixed;
+        bottom: 2rem;
+        left: 2rem;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .quick-copy button {
+        background: var(--primary);
+        color: white;
+        padding: 0.875rem 1.25rem;
+        border-radius: 9999px;
+        box-shadow: var(--shadow-lg);
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+
+      .quick-copy button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1),
+          0 8px 10px -6px rgb(0 0 0 / 0.1);
+      }
+
+      /* Stats Grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .stat-card {
+        background: var(--background);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        text-align: center;
+        border: 1.5px solid var(--border);
+        transition: all 0.2s ease;
+      }
+
+      .stat-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* Empty States */
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      .empty-state::before {
+        content: "📭";
+        display: block;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+      }
+
+      /* Alerts */
+      .rotation-alert {
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        border-radius: var(--radius);
+        border: 1.5px solid;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        animation: slideIn 0.3s ease;
+      }
+
+      .rotation-alert::before {
+        content: "ℹ️";
+        font-size: 1.25rem;
+      }
+
+      .rotation-alert strong {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: inherit;
+      }
+
+      /* Loading States */
+      .loading {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+      }
+
+      .loading::after {
+        content: "";
+        display: inline-block;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-left: 0.5rem;
+        border: 2px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .tabs {
+          padding: 0.375rem;
+          gap: 0.25rem;
+        }
+
+        .tab {
+          padding: 0.625rem 1rem;
+          font-size: 0.813rem;
+        }
+
+        .card {
+          padding: 1.25rem;
+        }
+
+        .quick-copy {
+          bottom: 1rem;
+          left: 1rem;
+        }
+
+        .quick-copy button {
+          padding: 0.75rem 1rem;
+          font-size: 0.813rem;
+        }
+
+        .modal-content {
+          padding: 1.5rem;
+        }
+
+        .date-navigation {
+          flex-direction: column;
+          gap: 1rem;
+          text-align: center;
+        }
+
+        .nav-buttons {
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.25rem;
+        }
+
+        .tabs {
+          margin-bottom: 1.5rem;
+        }
+
+        .tab {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.75rem;
+        }
+
+        .guard-item {
+          padding: 0.875rem 1rem;
+        }
+
+        .shift-item {
+          padding: 1rem;
+        }
+
+        .shift-time {
+          font-size: 1rem;
+        }
+      }
+
+      /* Dark mode support */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0f172a;
+          --surface: #1e293b;
+          --surface-hover: #334155;
+          --border: #334155;
+          --text-primary: #f1f5f9;
+          --text-secondary: #cbd5e1;
+          --text-muted: #64748b;
+          --primary-light: #312e81;
+          --warning-light: #78350f;
+        }
+
+        .modal {
+          background: rgba(0, 0, 0, 0.8);
+        }
+
+        .status-badge.home {
+          background: #059669;
+        }
+
+        .status-badge.duty {
+          background: #d97706;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>מערכת ניהול שמירות</h1>
+
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('schedule')">
+          לוח שמירות
+        </button>
+        <button class="tab" onclick="showTab('guards')">ניהול שומרים</button>
+        <button class="tab" onclick="showTab('constraints')">אילוצים</button>
+        <button class="tab" onclick="showTab('settings')">הגדרות</button>
+      </div>
+
+      <!-- לוח שמירות -->
+      <div id="schedule" class="tab-content active">
+        <div class="card">
+          <div class="date-navigation">
+            <button class="icon-button" onclick="previousDay()">→</button>
+            <div class="date-display" id="currentDate"></div>
+            <button class="icon-button" onclick="nextDay()">←</button>
+          </div>
+
+          <div id="rotationAlert"></div>
+
+          <div class="rotation-status" id="rotationStatus">
+            <div class="rotation-info">
+              <span>בבית:</span>
+              <span id="currentGroupHome"></span>
+            </div>
+            <div class="rotation-info">
+              <span>הבאים שיצאו:</span>
+              <span id="nextGroupHome"></span>
+            </div>
+            <div class="rotation-info">
+              <span>החלפה הבאה:</span>
+              <span id="nextRotation"></span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 15px"></div>
+          <button
+            id="generateAdditionalShiftsButton"
+            style="display: none"
+            onclick="showGenerateScheduleModal()"
+          >
+            צור שמירות נוספות
+          </button>
+          <button
+            id="generateInitialScheduleButton"
+            style="display: none"
+            onclick="showInitialScheduleModal()"
+          >
+            צור לוח שמירות ראשוני
+          </button>
+          <button class="secondary" onclick="clearSchedule()">נקה לוח</button>
+        </div>
+
+        <div id="scheduleList"></div>
+
+        <div id="debugInfo" style="display: none"></div>
+      </div>
+
+      <!-- ניהול שומרים -->
+      <div id="guards" class="tab-content">
+        <div class="card">
+          <h2>שומרים קבועים</h2>
+          <div class="stats-grid" id="groupStats"></div>
+          <div id="regularGuardsList" class="guard-list"></div>
+          <button
+            onclick="showAddRegularGuardModal()"
+            style="margin-bottom: 15px"
+          >
+            הוסף שומר קבוע
+          </button>
+
+          <h2>שומרים מתגברים</h2>
+          <div id="reinforcementGuardsList" class="guard-list"></div>
+          <button onclick="showAddReinforcementModal()">הוסף שומר מתגבר</button>
+        </div>
+      </div>
+
+      <!-- אילוצים -->
+      <div id="constraints" class="tab-content">
+        <div class="card">
+          <h2>ניהול אילוצים</h2>
+          <button
+            onclick="showAddConstraintModal()"
+            style="margin-bottom: 15px"
+          >
+            הוסף אילוץ חדש
+          </button>
+          <div id="constraintsList"></div>
+        </div>
+      </div>
+
+      <!-- הגדרות -->
+      <div id="settings" class="tab-content">
+        <div class="card">
+          <h2>הגדרות בסיסיות</h2>
+          <div class="settings-group">
+            <div class="form-group">
+              <label>שעת התחלה ברירת מחדל</label>
+              <input type="time" id="defaultStartTime" value="02:00" />
+            </div>
+            <div class="form-group">
+              <label>משך משמרת (שעות)</label>
+              <input
+                type="number"
+                id="defaultShiftDuration"
+                value="4"
+                min="1"
+                max="12"
+              />
+            </div>
+            <div class="form-group">
+              <label>מספר שומרים במשמרת</label>
+              <input
+                type="number"
+                id="defaultGuardsPerShift"
+                value="2"
+                min="1"
+                max="4"
+              />
+            </div>
+          </div>
+
+          <h2>הגדרות מיוחדות</h2>
+          <div class="settings-group">
+            <div class="form-group">
+              <label>ימי רוטציה</label>
+              <div id="rotationDaysContainer" style="margin-top: 8px"></div>
+              <small style="color: #666; margin-top: 4px; display: block"
+                >בחר את הימים בהם מתבצעת החלפת שומרים</small
+              >
+            </div>
+            <div class="form-group">
+              <label>חריגים לימים מסוימים</label>
+              <button onclick="showSpecialDayModal()">הוסף חריג</button>
+              <div id="specialDaysList" style="margin-top: 8px"></div>
+            </div>
+          </div>
+
+          <button onclick="saveSettings()">שמור הגדרות</button>
+          <button
+            class="danger"
+            onclick="resetSystem()"
+            style="margin-top: 20px"
+          >
+            איפוס מערכת
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Copy Buttons -->
+    <div class="quick-copy">
+      <button onclick="quickCopyToWhatsApp('day')">
+        <span>📋</span>
+        <span>העתק יום נוכחי</span>
+      </button>
+      <button onclick="quickCopyToWhatsApp('week')">
+        <span>📅</span>
+        <span>העתק שבוע</span>
+      </button>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle"></h3>
+          <button class="close-button" onclick="closeModal()">×</button>
+        </div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <script>
+      // State Management
+      const state = {
+        guards: {
+          regular: [],
+          reinforcement: [],
+        },
+        // Remove groups object as we're using individual configs
+        shifts: [],
+        constraints: [],
+        settings: {
+          defaultStartTime: "02:00",
+          defaultShiftDuration: 4,
+          defaultGuardsPerShift: 2,
+          specialDays: [],
+          rotationDays: [1, 4], // Monday=1, Thursday=4 - configurable
+        },
+        currentDate: new Date(),
+        rotationSchedule: [],
+      };
+
+      function init() {
+        loadState();
+
+        // אם אין שומרים, אתחל ברירת מחדל
+        if (!state.guards || state.guards.regular.length === 0) {
+          console.log("No guards found, initializing defaults...");
+          initializeDefaultGuards();
+        } else {
+          // If guards exist but don't have rotation configs, initialize them
+          console.log("Guards exist, checking rotation configs...");
+          ensureGuardsHaveRotationConfigs();
+        }
+
+        if (
+          !state.settings.specialDays ||
+          state.settings.specialDays.length === 0
+        ) {
+          state.settings.specialDays = [
+            {
+              days: ["שישי", "שבת"],
+              startTime: "06:00",
+              endTime: "22:00",
+              guardsCount: 1,
+            },
+          ];
+        }
+
+        // Ensure rotation days are set
+        if (!state.settings.rotationDays) {
+          state.settings.rotationDays = [1, 4]; // Monday and Thursday
+        }
+
+        // תמיד צור מחדש את לוח הרוטציות כדי שיהיה מעודכן
+        console.log("Creating rotation schedule...");
+        initializeRotationSchedule();
+
+        // שמור את המצב המעודכן
+        saveState();
+
+        // עדכן את התצוגה
+        updateDisplay();
+        checkRotationDay();
+
+        // בדיקה אוטומטית
+        setTimeout(testIndividualRotation, 1000);
+      }
+
+      function ensureGuardsHaveRotationConfigs() {
+        console.log("Ensuring all guards have rotation configs...");
+
+        let needsReinitialization = false;
+        let needsHomeDaysFix = false;
+
+        state.guards.regular.forEach((guard) => {
+          if (!guard.rotationConfig) {
+            console.log(`Guard ${guard.name} missing rotation config`);
+            needsReinitialization = true;
+          } else {
+            // Check if all required fields exist
+            if (
+              !guard.rotationConfig.hasOwnProperty("guardingDays") ||
+              !guard.rotationConfig.hasOwnProperty("homeDays") ||
+              !guard.rotationConfig.hasOwnProperty("currentStatus") ||
+              !guard.rotationConfig.hasOwnProperty("statusChangeDate") ||
+              !guard.rotationConfig.hasOwnProperty("nextRotationDate")
+            ) {
+              console.log(`Guard ${guard.name} has incomplete rotation config`);
+              needsReinitialization = true;
+            } else {
+              // Check if home days logic is correct
+              try {
+                const nextRotation = new Date(
+                  guard.rotationConfig.nextRotationDate
+                );
+                const dayOfWeek = nextRotation.getDay();
+                const expectedHomeDays = dayOfWeek === 4 ? 4 : 3;
+
+                if (
+                  guard.rotationConfig.currentStatus === "guarding" &&
+                  guard.rotationConfig.homeDays !== expectedHomeDays
+                ) {
+                  console.log(
+                    `Guard ${guard.name} has incorrect home days: ${guard.rotationConfig.homeDays}, expected: ${expectedHomeDays}`
+                  );
+                  needsHomeDaysFix = true;
+                }
+              } catch (e) {
+                console.error(`Error checking guard ${guard.name}:`, e);
+                needsReinitialization = true;
+              }
+            }
+          }
+        });
+
+        if (needsReinitialization) {
+          console.log("Reinitializing rotation assignments...");
+          initializeRotationAssignments(state.guards.regular);
+        } else if (needsHomeDaysFix) {
+          console.log("Fixing home days for existing guards...");
+          fixExistingGuardsHomeDays();
+          // Rebuild rotation schedule with corrected data
+          initializeRotationSchedule();
+        }
+      }
+
+      function fixExistingGuardsHomeDays() {
+        console.log("Fixing existing guards' home days...");
+
+        state.guards.regular.forEach((guard) => {
+          if (guard.rotationConfig && guard.rotationConfig.nextRotationDate) {
+            try {
+              const nextRotation = new Date(
+                guard.rotationConfig.nextRotationDate
+              );
+              const dayOfWeek = nextRotation.getDay();
+
+              // Set home days based on rotation day logic
+              if (guard.rotationConfig.currentStatus === "guarding") {
+                // They will go home on nextRotationDate
+                guard.rotationConfig.homeDays = dayOfWeek === 4 ? 4 : 3;
+              } else {
+                // They are currently home and will return on nextRotationDate
+                // Calculate what day they went home based on current home days
+                const statusChangeDate = new Date(
+                  guard.rotationConfig.statusChangeDate
+                );
+                const wentHomeDayOfWeek = statusChangeDate.getDay();
+                guard.rotationConfig.homeDays = wentHomeDayOfWeek === 4 ? 4 : 3;
+              }
+
+              console.log(
+                `Fixed ${guard.name}: home days = ${guard.rotationConfig.homeDays}`
+              );
+            } catch (e) {
+              console.error(`Error fixing guard ${guard.name}:`, e);
+            }
+          }
+        });
+      }
+
+      function updateSlotSelection(slotIndex, guardId) {
+        const checkbox = document.querySelector(
+          `input[name="slot-${slotIndex}"][value="${guardId}"]`
+        );
+        const label = document.getElementById(`guard-${slotIndex}-${guardId}`);
+        const selectedCount = document.querySelectorAll(
+          `input[name="slot-${slotIndex}"]:checked`
+        ).length;
+        const maxGuards = state.settings.defaultGuardsPerShift;
+
+        // Update visual state
+        if (checkbox.checked) {
+          label.classList.add("selected");
+        } else {
+          label.classList.remove("selected");
+        }
+
+        // Update count display
+        document.getElementById(
+          `count-${slotIndex}`
+        ).textContent = `${selectedCount}/${maxGuards}`;
+
+        // Update time slot visual state
+        const timeSlot = document.querySelector(
+          `[data-slot-index="${slotIndex}"]`
+        );
+        if (selectedCount > 0) {
+          timeSlot.classList.add("has-guards");
+        } else {
+          timeSlot.classList.remove("has-guards");
+        }
+
+        // Disable other checkboxes if max reached
+        if (selectedCount >= maxGuards) {
+          document
+            .querySelectorAll(`input[name="slot-${slotIndex}"]:not(:checked)`)
+            .forEach((cb) => {
+              cb.disabled = true;
+              cb.parentElement.classList.add("disabled");
+            });
+        } else {
+          document
+            .querySelectorAll(`input[name="slot-${slotIndex}"]`)
+            .forEach((cb) => {
+              cb.disabled = false;
+              cb.parentElement.classList.remove("disabled");
+            });
+        }
+      }
+
+      function clearAllSelections() {
+        document.querySelectorAll(".guard-option input").forEach((checkbox) => {
+          checkbox.checked = false;
+          checkbox.disabled = false;
+        });
+
+        document.querySelectorAll(".guard-option").forEach((label) => {
+          label.classList.remove("selected", "disabled");
+        });
+
+        document.querySelectorAll(".time-slot").forEach((slot) => {
+          slot.classList.remove("has-guards");
+        });
+
+        document.querySelectorAll(".selected-count").forEach((count, index) => {
+          count.textContent = `0/${state.settings.defaultGuardsPerShift}`;
+        });
+      }
+
+      function generateInitialSchedule() {
+        const startDate = new Date(
+          document.getElementById("initialStartDate").value
+        );
+        const daysCount = 1;
+        // Collect the template schedule
+        const templateSlots = [];
+        const slotElements = document.querySelectorAll(".time-slot");
+
+        slotElements.forEach((slot, index) => {
+          const selectedGuards = Array.from(
+            document.querySelectorAll(`input[name="slot-${index}"]:checked`)
+          ).map((cb) => parseInt(cb.value));
+
+          if (selectedGuards.length > 0) {
+            const [startTime] = slot
+              .querySelector(".slot-time")
+              .textContent.split(" - ");
+            const endTime = slot
+              .querySelector(".slot-time")
+              .textContent.split(" - ")[1];
+
+            templateSlots.push({
+              startTime,
+              endTime,
+              guards: selectedGuards,
+            });
+          }
+        });
+
+        if (templateSlots.length === 0) {
+          alert("אנא בחר לפחות שומר אחד למשמרת אחת");
+          return;
+        }
+
+        // Generate shifts for all days
+        const newShifts = [];
+
+        for (let day = 0; day < daysCount; day++) {
+          const currentDate = new Date(startDate);
+          currentDate.setDate(currentDate.getDate() + day);
+          const dateStr = currentDate.toISOString().split("T")[0];
+          const dayOfWeek = currentDate.getDay();
+
+          templateSlots.forEach((slot) => {
+            const shift = {
+              id: generateId(),
+              date: dateStr,
+              startTime: slot.startTime,
+              endTime: slot.endTime,
+              guards: slot.guards,
+              isRotationDay: state.settings.rotationDays.includes(dayOfWeek),
+              crossesMidnight:
+                parseInt(slot.endTime.split(":")[0]) <
+                parseInt(slot.startTime.split(":")[0]),
+            };
+
+            if (shift.isRotationDay) {
+              const timeInMinutes =
+                parseInt(slot.startTime.split(":")[0]) * 60 +
+                parseInt(slot.startTime.split(":")[1]);
+              shift.beforeRotation = timeInMinutes < 600; // Before 10:00
+            }
+
+            newShifts.push(shift);
+          });
+        }
+
+        // Save the new shifts
+        state.shifts = newShifts;
+        saveState();
+        updateDisplay();
+        closeModal();
+
+        // Show summary
+        showGenerationSummary(newShifts);
+      }
+
+      function clearSchedule() {
+        if (confirm("האם אתה בטוח שברצונך למחוק את כל המשמרות?")) {
+          state.shifts = [];
+          saveState();
+          updateDisplay();
+        }
+      }
+
+      // הוסף את הפונקציה הזו
+      function resetSystem() {
+        if (confirm("האם לאפס את המערכת למצב התחלתי? כל הנתונים יימחקו.")) {
+          localStorage.clear();
+          location.reload();
+        }
+      }
+
+      // Initialize default guards
+      function initializeDefaultGuards() {
+        const defaultGuardNames = [
+          "אורי לוי",
+          "יוסי כהן",
+          "דני ישראלי",
+          "רועי בן-דוד",
+          "עידן פרץ",
+          "אלעד שמואלי",
+          "אופיר מזרחי",
+          "איתן גולד",
+          "יובל דגן",
+          "עומרי סבן",
+          "נועם ברק",
+          "תומר רז",
+        ];
+
+        // Create guards with individual rotation configs
+        const guards = defaultGuardNames.map((name, index) => ({
+          id: index + 1,
+          name: name,
+          type: "regular",
+          rotationConfig: {
+            guardingDays: 7,
+            homeDays: 3, // Will be set based on rotation assignment
+            currentStatus: "guarding", // or "home"
+            statusChangeDate: null, // When current status started
+            nextRotationDate: null, // When next rotation will happen
+          },
+        }));
+
+        // Initialize rotation assignments
+        initializeRotationAssignments(guards);
+
+        state.guards.regular = guards;
+
+        // Add default reinforcement guard
+        state.guards.reinforcement = [
+          { id: 13, name: "כיתת כוננות", type: "reinforcement" },
+        ];
+
+        state.settings.specialDays = [
+          {
+            days: ["שישי", "שבת"],
+            startTime: "06:00",
+            endTime: "22:00",
+            guardsCount: 1,
+          },
+        ];
+
+        // Initialize rotation schedule
+        initializeRotationSchedule();
+
+        saveState();
+      }
+
+      function initializeRotationAssignments(guards) {
+        console.log("Initializing individual rotation assignments...");
+
+        // Start from last Monday to ensure consistency
+        const startDate = new Date();
+        while (startDate.getDay() !== 1) {
+          startDate.setDate(startDate.getDate() - 1);
+        }
+        startDate.setHours(0, 0, 0, 0);
+
+        // Find next rotation day
+        const nextRotationDay = findNextRotationDay(new Date());
+        const isNextRotationThursday = nextRotationDay.getDay() === 4;
+
+        // Shuffle guards for random assignment
+        const shuffledGuards = [...guards].sort(() => Math.random() - 0.5);
+
+        // Split guards into rotation cycles - 4 guards go home each rotation
+        // Total 12 guards: 8 working, 4 at home at any time
+        const rotationCycle1 = shuffledGuards.slice(0, 4); // First 4 guards
+        const rotationCycle2 = shuffledGuards.slice(4, 8); // Second 4 guards
+        const rotationCycle3 = shuffledGuards.slice(8, 12); // Third 4 guards
+
+        console.log("Rotation groups:");
+        console.log(
+          "Cycle 1:",
+          rotationCycle1.map((g) => g.name)
+        );
+        console.log(
+          "Cycle 2:",
+          rotationCycle2.map((g) => g.name)
+        );
+        console.log(
+          "Cycle 3:",
+          rotationCycle3.map((g) => g.name)
+        );
+
+        // Assign rotation schedules
+        // Cycle 1: Go home on next rotation day
+        rotationCycle1.forEach((guard) => {
+          guard.rotationConfig.currentStatus = "guarding";
+          guard.rotationConfig.statusChangeDate = startDate.toISOString();
+          guard.rotationConfig.nextRotationDate = nextRotationDay.toISOString();
+          // Set home days based on the day they're going home
+          guard.rotationConfig.homeDays = isNextRotationThursday ? 4 : 3;
+        });
+
+        // Cycle 2: Go home after cycle 1 returns
+        const cycle2RotationDate = findRotationDayAfter(nextRotationDay);
+        const isCycle2Thursday = cycle2RotationDate.getDay() === 4;
+        rotationCycle2.forEach((guard) => {
+          guard.rotationConfig.currentStatus = "guarding";
+          guard.rotationConfig.statusChangeDate = startDate.toISOString();
+          guard.rotationConfig.nextRotationDate =
+            cycle2RotationDate.toISOString();
+          // Set home days based on the day they're going home
+          guard.rotationConfig.homeDays = isCycle2Thursday ? 4 : 3;
+        });
+
+        // Cycle 3: Currently at home, return when cycle 1 goes home
+        rotationCycle3.forEach((guard) => {
+          guard.rotationConfig.currentStatus = "home";
+          // They went home on the previous rotation day
+          const lastRotationDate = new Date(nextRotationDay);
+          if (isNextRotationThursday) {
+            // If next is Thursday, they went home on previous Monday (3 days ago)
+            lastRotationDate.setDate(lastRotationDate.getDate() - 3);
+            // They went home on Monday, so they get 3 days home
+            guard.rotationConfig.homeDays = 3;
+          } else {
+            // If next is Monday, they went home on previous Thursday (4 days ago)
+            lastRotationDate.setDate(lastRotationDate.getDate() - 4);
+            // They went home on Thursday, so they get 4 days home
+            guard.rotationConfig.homeDays = 4;
+          }
+          guard.rotationConfig.statusChangeDate =
+            lastRotationDate.toISOString();
+          guard.rotationConfig.nextRotationDate = nextRotationDay.toISOString();
+        });
+
+        console.log("Rotation assignments completed:");
+        guards.forEach((guard) => {
+          console.log(
+            `${guard.name}: ${
+              guard.rotationConfig.currentStatus
+            }, next rotation: ${new Date(
+              guard.rotationConfig.nextRotationDate
+            ).toLocaleDateString("he-IL")}, home days: ${
+              guard.rotationConfig.homeDays
+            }`
+          );
+        });
+      }
+
+      function findNextRotationDay(fromDate) {
+        const date = new Date(fromDate);
+        date.setHours(10, 0, 0, 0); // 10:00 AM rotation time
+
+        while (!state.settings.rotationDays.includes(date.getDay())) {
+          date.setDate(date.getDate() + 1);
+        }
+
+        // If it's today but past rotation time, find next rotation day
+        if (
+          date.toDateString() === fromDate.toDateString() &&
+          fromDate.getHours() >= 10
+        ) {
+          date.setDate(date.getDate() + 1);
+          while (!state.settings.rotationDays.includes(date.getDay())) {
+            date.setDate(date.getDate() + 1);
+          }
+        }
+
+        return date;
+      }
+
+      function findRotationDayAfter(rotationDate) {
+        const date = new Date(rotationDate);
+        date.setDate(date.getDate() + 1);
+
+        while (!state.settings.rotationDays.includes(date.getDay())) {
+          date.setDate(date.getDate() + 1);
+        }
+
+        return date;
+      }
+
+      function showInitialScheduleModal() {
+        const workingGuards = getWorkingGuardsAtTime(new Date());
+        const availableGuards = state.guards.regular;
+
+        // Generate time slots for the day
+        const timeSlots = [];
+        let currentTime = state.settings.defaultStartTime;
+        const shiftsPerDay = Math.ceil(
+          24 / state.settings.defaultShiftDuration
+        );
+
+        for (let i = 0; i < shiftsPerDay; i++) {
+          const endTime = addHours(
+            currentTime,
+            state.settings.defaultShiftDuration
+          );
+          timeSlots.push({
+            startTime: currentTime,
+            endTime: endTime,
+            guards: [],
+          });
+          currentTime = endTime;
+        }
+
+        const content = `
+    <div class="initial-schedule-container">
+      <div class="date-selector">
+        <label>התחל מתאריך:</label>
+        <input type="date" id="initialStartDate" value="${
+          new Date().toISOString().split("T")[0]
+        }">
+      </div>
+      
+      <div class="guards-per-shift-info">
+        <strong>מספר שומרים למשמרת:</strong> ${
+          state.settings.defaultGuardsPerShift
+        }
+        <br><small>ניתן לשנות בהגדרות</small>
+      </div>
+      
+      <h3>תבנית יום - בחר שומרים לכל משמרת:</h3>
+      
+      <div class="schedule-grid" id="initialScheduleGrid">
+        ${timeSlots
+          .map(
+            (slot, index) => `
+          <div class="time-slot" data-slot-index="${index}">
+            <div class="slot-header">
+              <span class="slot-time">${slot.startTime} - ${slot.endTime}</span>
+              <span class="selected-count" id="count-${index}">0/${
+              state.settings.defaultGuardsPerShift
+            }</span>
+            </div>
+            <div class="guard-selector">
+              ${availableGuards
+                .map(
+                  (guard) => `
+                <label class="guard-option" id="guard-${index}-${guard.id}">
+                  <input type="checkbox" 
+                    name="slot-${index}" 
+                    value="${guard.id}"
+                    onchange="updateSlotSelection(${index}, ${guard.id})">
+                  ${guard.name}
+                </label>
+              `
+                )
+                .join("")}
+              ${state.guards.reinforcement
+                .map(
+                  (guard) => `
+                <label class="guard-option" id="guard-${index}-${guard.id}">
+                  <input type="checkbox" 
+                    name="slot-${index}" 
+                    value="${guard.id}"
+                    onchange="updateSlotSelection(${index}, ${guard.id})">
+                  ${guard.name} 🔧
+                </label>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+      
+      <div class="action-buttons">
+        <button onclick="generateInitialSchedule()" class="success">צור לוח שמירות</button>
+        <button onclick="clearAllSelections()">נקה הכל</button>
+      </div>
+    </div>
+  `;
+
+        showModal("יצירת לוח שמירות ראשוני", content);
+      }
+
+      function updateGuardRotationStatus(rotationDate) {
+        const dateStr = rotationDate.toDateString();
+
+        state.guards.regular.forEach((guard) => {
+          const nextRotation = new Date(guard.rotationConfig.nextRotationDate);
+
+          if (nextRotation.toDateString() === dateStr) {
+            // This guard has a rotation today
+            if (guard.rotationConfig.currentStatus === "guarding") {
+              // Guard goes home
+              guard.rotationConfig.currentStatus = "home";
+              guard.rotationConfig.statusChangeDate =
+                rotationDate.toISOString();
+
+              // Calculate home days based on the day they're going home
+              const dayOfWeek = rotationDate.getDay();
+              guard.rotationConfig.homeDays = dayOfWeek === 4 ? 4 : 3; // Thursday = 4 days, Monday = 3 days
+
+              // Calculate next rotation (when they return)
+              const homeDays = guard.rotationConfig.homeDays;
+              const nextRotation = new Date(rotationDate);
+              nextRotation.setDate(nextRotation.getDate() + homeDays);
+
+              // Ensure next rotation falls on a rotation day
+              while (
+                !state.settings.rotationDays.includes(nextRotation.getDay())
+              ) {
+                nextRotation.setDate(nextRotation.getDate() + 1);
+              }
+
+              guard.rotationConfig.nextRotationDate =
+                nextRotation.toISOString();
+            } else {
+              // Guard returns from home
+              guard.rotationConfig.currentStatus = "guarding";
+              guard.rotationConfig.statusChangeDate =
+                rotationDate.toISOString();
+
+              // Calculate next rotation (when they go home again)
+              const guardingDays = guard.rotationConfig.guardingDays;
+              const nextRotation = new Date(rotationDate);
+              nextRotation.setDate(nextRotation.getDate() + guardingDays);
+
+              // Ensure next rotation falls on a rotation day
+              while (
+                !state.settings.rotationDays.includes(nextRotation.getDay())
+              ) {
+                nextRotation.setDate(nextRotation.getDate() + 1);
+              }
+
+              // Set home days based on the day they will go home
+              const futureDay = nextRotation.getDay();
+              guard.rotationConfig.homeDays = futureDay === 4 ? 4 : 3; // Thursday = 4 days, Monday = 3 days
+
+              guard.rotationConfig.nextRotationDate =
+                nextRotation.toISOString();
+            }
+          }
+        });
+      }
+
+      function initializeRotationSchedule() {
+        console.log("Initializing rotation schedule...");
+
+        // Ensure all guards have valid rotation configs before proceeding
+        const validGuards = state.guards.regular.filter(
+          (guard) =>
+            guard.rotationConfig &&
+            guard.rotationConfig.nextRotationDate &&
+            guard.rotationConfig.currentStatus
+        );
+
+        if (validGuards.length === 0) {
+          console.log("No valid guards with rotation configs found");
+          state.rotationSchedule = [];
+          return;
+        }
+
+        const today = new Date();
+        const startDate = new Date(today);
+        startDate.setDate(startDate.getDate() - 7); // Start from a week ago
+        startDate.setHours(0, 0, 0, 0);
+
+        state.rotationSchedule = [];
+
+        // Create rotations for a year ahead
+        let currentDate = new Date(startDate);
+        const endDate = new Date(currentDate);
+        endDate.setFullYear(endDate.getFullYear() + 1);
+
+        while (currentDate < endDate) {
+          const dayOfWeek = currentDate.getDay();
+
+          if (state.settings.rotationDays.includes(dayOfWeek)) {
+            const rotationTime = new Date(currentDate);
+            rotationTime.setHours(10, 0, 0, 0);
+
+            // Get guards going home and returning on this date
+            const guardsGoingHome = validGuards.filter((guard) => {
+              try {
+                const nextRotation = new Date(
+                  guard.rotationConfig.nextRotationDate
+                );
+                return (
+                  nextRotation.toDateString() === currentDate.toDateString() &&
+                  guard.rotationConfig.currentStatus === "guarding"
+                );
+              } catch (e) {
+                console.error(`Error processing guard ${guard.name}:`, e);
+                return false;
+              }
+            });
+
+            const guardsReturning = validGuards.filter((guard) => {
+              try {
+                const nextRotation = new Date(
+                  guard.rotationConfig.nextRotationDate
+                );
+                return (
+                  nextRotation.toDateString() === currentDate.toDateString() &&
+                  guard.rotationConfig.currentStatus === "home"
+                );
+              } catch (e) {
+                console.error(`Error processing guard ${guard.name}:`, e);
+                return false;
+              }
+            });
+
+            // Only create rotation event if there are actual rotations happening
+            if (guardsGoingHome.length > 0 || guardsReturning.length > 0) {
+              state.rotationSchedule.push({
+                date: currentDate.toISOString(),
+                rotationTime: "10:00",
+                guardsGoingHome: guardsGoingHome.map((g) => g.id),
+                guardsReturning: guardsReturning.map((g) => g.id),
+                dayType: dayOfWeek === 1 ? "monday" : "thursday",
+              });
+
+              console.log(
+                `Rotation on ${currentDate.toDateString()}: ${
+                  guardsGoingHome.length
+                } going home, ${guardsReturning.length} returning`
+              );
+            }
+          }
+
+          currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        console.log(`Created ${state.rotationSchedule.length} rotation events`);
+      }
+
+      function getWorkingGuardsAtTime(dateTime) {
+        // Get all guards who should be working at the given time
+        const workingGuards = state.guards.regular.filter((guard) => {
+          // Check if guard has valid rotation config
+          if (
+            !guard.rotationConfig ||
+            !guard.rotationConfig.statusChangeDate ||
+            !guard.rotationConfig.nextRotationDate ||
+            !guard.rotationConfig.currentStatus
+          ) {
+            console.warn(
+              `Guard ${guard.name} missing rotation config, skipping`
+            );
+            return false;
+          }
+
+          try {
+            const config = guard.rotationConfig;
+            const statusChangeDate = new Date(config.statusChangeDate);
+            const nextRotationDate = new Date(config.nextRotationDate);
+
+            if (config.currentStatus === "guarding") {
+              // Guard is currently on duty - check if still on duty at given time
+              return (
+                dateTime < nextRotationDate ||
+                (dateTime.toDateString() === nextRotationDate.toDateString() &&
+                  dateTime.getHours() < 10)
+              );
+            } else {
+              // Guard is currently home - check if they've returned to duty
+              return (
+                dateTime >= nextRotationDate ||
+                (dateTime.toDateString() === nextRotationDate.toDateString() &&
+                  dateTime.getHours() >= 10)
+              );
+            }
+          } catch (e) {
+            console.error(`Error processing guard ${guard.name} rotation:`, e);
+            return false;
+          }
+        });
+
+        return workingGuards.map((g) => g.id);
+      }
+
+      function showGenerateScheduleModal() {
+        const content = `
+                <div class="form-group">
+                    <label>מספר ימים קדימה</label>
+                    <input type="number" id="daysAhead" value="3" min="1" max="14">
+                </div>
+                <button onclick="generateSchedule()">צור לוח</button>
+            `;
+        showModal("יצירת לוח שמירות", content);
+      }
+
+      // Update the isTimeOverlapping function to handle 24:00 properly
+      function isTimeOverlapping(start1, end1, start2, end2) {
+        const toMinutes = (time) => {
+          if (time === "24:00") return 24 * 60; // Handle 24:00 as end of day
+          const [h, m] = time.split(":").map(Number);
+          return h * 60 + m;
+        };
+
+        const start1Min = toMinutes(start1);
+        const end1Min = toMinutes(end1);
+        const start2Min = toMinutes(start2);
+        const end2Min = toMinutes(end2);
+
+        // Handle cases where end time is "24:00" or crosses midnight
+        if (end1Min === 24 * 60 && start2Min === 0) return true; // Adjacent at midnight
+
+        // Check if there's any overlap between the ranges
+        return !(end1Min <= start2Min || end2Min <= start1Min);
+      }
+
+      // Update the getShiftClass function to handle midnight crossing
+      function getShiftClass(shift) {
+        const now = new Date();
+        const shiftDate = new Date(shift.date);
+        const [startHour, startMinute] = shift.startTime.split(":").map(Number);
+        const [endHour, endMinute] = shift.endTime.split(":").map(Number);
+
+        shiftDate.setHours(startHour, startMinute);
+        let shiftEndDate = new Date(shift.date);
+        shiftEndDate.setHours(endHour, endMinute);
+
+        // If shift crosses midnight, adjust end date
+        if (endHour < startHour) {
+          shiftEndDate.setDate(shiftEndDate.getDate() + 1);
+        }
+
+        if (shiftEndDate < now) return "past";
+        if (shiftDate <= now && shiftEndDate >= now) return "current";
+        return "future";
+      }
+
+      function checkRotationDay() {
+        const today = state.currentDate;
+        const dayOfWeek = today.getDay();
+
+        const rotationAlert = document.getElementById("rotationAlert");
+
+        if (state.settings.rotationDays.includes(dayOfWeek)) {
+          // Find today's rotation info
+          const todayRotation = state.rotationSchedule.find((r) => {
+            const rotationDate = new Date(r.date);
+            return rotationDate.toDateString() === today.toDateString();
+          });
+
+          if (todayRotation) {
+            const guardsGoingHomeNames = todayRotation.guardsGoingHome
+              .map((id) => state.guards.regular.find((g) => g.id === id)?.name)
+              .filter(Boolean);
+
+            const guardsReturningNames = todayRotation.guardsReturning
+              .map((id) => state.guards.regular.find((g) => g.id === id)?.name)
+              .filter(Boolean);
+
+            rotationAlert.innerHTML = `
+              <div class="rotation-alert" style="background: #e3f2fd; border-color: #90caf9; color: #1976d2;">
+                <strong>📅 תזכורת - יום החלפת שומרים</strong>
+                ${
+                  guardsReturningNames.length > 0
+                    ? `חוזרים לשמירה: ${guardsReturningNames.join(", ")}<br>`
+                    : ""
+                }
+                ${
+                  guardsGoingHomeNames.length > 0
+                    ? `יוצאים הביתה: ${guardsGoingHomeNames.join(", ")}<br>`
+                    : ""
+                }
+                <small>החלפה עד שעה 10:00</small>
+              </div>
+            `;
+          }
+        } else {
+          rotationAlert.innerHTML = "";
+        }
+      }
+
+      function quickCopyToWhatsApp(period) {
+        let shifts = [];
+        let titleText = "";
+
+        if (period === "day") {
+          shifts = state.shifts.filter((shift) => {
+            const shiftDate = new Date(shift.date);
+            return (
+              shiftDate.toDateString() === state.currentDate.toDateString()
+            );
+          });
+        } else if (period === "week") {
+          const startOfWeek = new Date(state.currentDate);
+          startOfWeek.setHours(0, 0, 0, 0);
+
+          const endOfWeek = new Date(state.currentDate);
+          endOfWeek.setDate(endOfWeek.getDate() + 7);
+          endOfWeek.setHours(23, 59, 59, 999);
+
+          shifts = state.shifts.filter((shift) => {
+            const shiftDate = new Date(shift.date);
+            return shiftDate >= startOfWeek && shiftDate <= endOfWeek;
+          });
+
+          titleText = `📅 *לוח שמירות לשבוע*\nמתאריך: ${startOfWeek.toLocaleDateString(
+            "he-IL"
+          )} עד ${endOfWeek.toLocaleDateString("he-IL")}`;
+        }
+
+        if (shifts.length === 0) {
+          alert("אין משמרות להעתקה");
+          return;
+        }
+
+        // Sort shifts by date and time
+        shifts.sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return a.startTime.localeCompare(b.startTime);
+        });
+
+        let text = titleText + "\n\n";
+        let currentDate = "";
+
+        shifts.forEach((shift) => {
+          if (shift.date !== currentDate) {
+            currentDate = shift.date;
+            const dateObj = new Date(shift.date);
+            const dayName = dateObj.toLocaleDateString("he-IL", {
+              weekday: "long",
+            });
+            const dayOfWeek = dateObj.getDay();
+
+            text += `\n📆 *${dayName}, ${dateObj.toLocaleDateString("he-IL")}*`;
+
+            // Add rotation indicator if it's a rotation day
+            if (state.settings.rotationDays.includes(dayOfWeek)) {
+              text += ` 🔄`;
+            }
+            text += "\n\n";
+          }
+
+          // Format guard names
+          const guardNames = [];
+
+          // Check if shift has custom guard schedules
+          if (shift.guardSchedules && shift.guardSchedules.length > 0) {
+            shift.guardSchedules.forEach((schedule) => {
+              const guard = findGuard(schedule.guardId);
+              if (guard) {
+                let guardText = guard.name;
+                // Add custom hours if different from shift hours
+                if (
+                  schedule.startTime !== shift.startTime ||
+                  schedule.endTime !== shift.endTime
+                ) {
+                  guardText += ` (${schedule.startTime}-${schedule.endTime})`;
+                }
+                guardNames.push(guardText);
+              }
+            });
+          } else {
+            // Use regular guards array
+            shift.guards.forEach((guardId) => {
+              const guard = findGuard(guardId);
+              if (guard) {
+                guardNames.push(guard.name);
+              }
+            });
+          }
+
+          // Format the shift time and guards
+          text += `⏰ ${shift.startTime}-${shift.endTime}: ${guardNames.join(
+            ", "
+          )}\n`;
+        });
+
+        // Mobile-friendly copy function
+        copyToClipboardMobile(text, period);
+      }
+
+      function copyToClipboardMobile(text, period) {
+        // Create a textarea element
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+
+        // Style it to be invisible but still selectable
+        textArea.style.position = "fixed";
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.width = "2em";
+        textArea.style.height = "2em";
+        textArea.style.padding = "0";
+        textArea.style.border = "none";
+        textArea.style.outline = "none";
+        textArea.style.boxShadow = "none";
+        textArea.style.background = "transparent";
+
+        document.body.appendChild(textArea);
+
+        // Focus and select the text
+        textArea.focus();
+        textArea.select();
+
+        // For iOS devices
+        textArea.setSelectionRange(0, 999999);
+
+        let success = false;
+
+        try {
+          // Try the old execCommand method first (better mobile support)
+          success = document.execCommand("copy");
+
+          if (!success) {
+            // If that fails, try the modern API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard
+                .writeText(text)
+                .then(() => {
+                  showCopySuccess(period);
+                })
+                .catch(() => {
+                  // If modern API fails, show manual copy option
+                  showManualCopyModal(text, period);
+                });
+              document.body.removeChild(textArea);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error("Copy failed:", err);
+          success = false;
+        }
+
+        document.body.removeChild(textArea);
+
+        if (success) {
+          showCopySuccess(period);
+        } else {
+          // If all methods fail, show manual copy modal
+          showManualCopyModal(text, period);
+        }
+      }
+
+      function showCopySuccess(period) {
+        const message =
+          period === "day"
+            ? "לוח היום הועתק בהצלחה! 📋"
+            : "לוח השבוע הועתק בהצלחה! 📋";
+
+        // Create a temporary success message
+        const successDiv = document.createElement("div");
+        successDiv.textContent = message;
+        successDiv.style.cssText = `
+          position: fixed;
+          bottom: 100px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #4caf50;
+          color: white;
+          padding: 12px 24px;
+          border-radius: 25px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+          z-index: 10000;
+          animation: slideUp 0.3s ease-out;
+        `;
+        document.body.appendChild(successDiv);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+          successDiv.style.animation = "slideDown 0.3s ease-in";
+          setTimeout(() => document.body.removeChild(successDiv), 300);
+        }, 3000);
+      }
+
+      function showManualCopyModal(text, period) {
+        const content = `
+          <div class="form-group">
+            <label>לחץ והחזק כדי לבחור הכל ולהעתיק:</label>
+            <textarea 
+              id="manualCopyText" 
+              style="width: 100%; height: 300px; font-size: 14px; padding: 10px; border: 1px solid #ddd; border-radius: 6px;"
+              readonly>${text}</textarea>
+          </div>
+          <button onclick="selectAllText()" class="success">בחר הכל</button>
+          <button onclick="closeModal()">סגור</button>
+          <div style="margin-top: 10px; font-size: 12px; color: #666;">
+            💡 טיפ: לחץ על "בחר הכל" ואז העתק (Ctrl+C או מהתפריט)
+          </div>
+        `;
+
+        showModal("העתק ידנית", content);
+
+        // Auto-select text after modal opens
+        setTimeout(() => {
+          const textarea = document.getElementById("manualCopyText");
+          if (textarea) {
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, 999999); // For mobile devices
+          }
+        }, 100);
+      }
+
+      function selectAllText() {
+        const textarea = document.getElementById("manualCopyText");
+        if (textarea) {
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, 999999); // For mobile devices
+
+          // Try to copy again
+          try {
+            if (document.execCommand("copy")) {
+              showCopySuccess("manual");
+              closeModal();
+            }
+          } catch (err) {
+            console.error("Manual copy failed:", err);
+          }
+        }
+      }
+      // Add CSS animations for the success message
+      const style = document.createElement("style");
+      style.textContent = `
+        @keyframes slideUp {
+          from {
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+          }
+        }
+        @keyframes slideDown {
+          from {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+          }
+          to {
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+      // Tab navigation
+      function showTab(tabName) {
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.classList.remove("active");
+        });
+
+        event.target.classList.add("active");
+        document.getElementById(tabName).classList.add("active");
+
+        updateDisplay();
+      }
+
+      // Date navigation
+      function previousDay() {
+        state.currentDate.setDate(state.currentDate.getDate() - 1);
+        updateDisplay();
+        checkRotationDay();
+      }
+
+      function nextDay() {
+        state.currentDate.setDate(state.currentDate.getDate() + 1);
+        updateDisplay();
+        checkRotationDay();
+      }
+
+      // Update display
+      function updateDisplay() {
+        updateDateDisplay();
+        updateRotationStatus();
+        updateScheduleDisplay();
+        updateGuardsDisplay();
+        updateConstraintsDisplay();
+        updateSettingsDisplay();
+      }
+
+      function updateDateDisplay() {
+        const dateDisplay = document.getElementById("currentDate");
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        };
+        dateDisplay.textContent = state.currentDate.toLocaleDateString(
+          "he-IL",
+          options
+        );
+      }
+
+      function updateRotationStatus() {
+        const currentWorkingGuards = getWorkingGuardsAtTime(state.currentDate);
+        const homeGuards = state.guards.regular.filter(
+          (g) => !currentWorkingGuards.includes(g.id)
+        );
+
+        const currentGroupHome = document.getElementById("currentGroupHome");
+        currentGroupHome.innerHTML = `(${homeGuards
+          .map((g) => g.name)
+          .join(", ")})`;
+
+        // Find next rotation
+        const now = state.currentDate;
+        const nextRotation = state.rotationSchedule.find((r) => {
+          const rotationDate = new Date(r.date);
+          rotationDate.setHours(10, 0, 0, 0);
+          return rotationDate > now;
+        });
+
+        if (nextRotation) {
+          const nextDate = new Date(nextRotation.date);
+          const dayName = nextDate.toLocaleDateString("he-IL", {
+            weekday: "long",
+          });
+
+          const nextGroupHome = document.getElementById("nextGroupHome");
+          const guardsGoingHomeNames = nextRotation.guardsGoingHome
+            .map((id) => state.guards.regular.find((g) => g.id === id)?.name)
+            .filter(Boolean);
+
+          nextGroupHome.innerHTML = `(${guardsGoingHomeNames.join(", ")})`;
+
+          const nextElement = document.getElementById("nextRotation");
+          nextElement.innerHTML = `${dayName}, ${nextDate.toLocaleDateString(
+            "he-IL"
+          )} בשעה 10:00`;
+        }
+      }
+
+      function updateScheduleDisplay() {
+        const scheduleList = document.getElementById("scheduleList");
+        const generateInitialButton = document.getElementById(
+          "generateInitialScheduleButton"
+        );
+        const generateAdditionalButton = document.getElementById(
+          "generateAdditionalShiftsButton"
+        );
+
+        const dayShifts = state.shifts.filter((shift) => {
+          const shiftDate = new Date(shift.date);
+          return shiftDate.toDateString() === state.currentDate.toDateString();
+        });
+
+        // Show appropriate button based on whether shifts exist
+        if (state.shifts.length === 0) {
+          // No shifts at all - show initial schedule button
+          generateInitialButton.style.display = "inline-block";
+          generateAdditionalButton.style.display = "none";
+        } else {
+          // Shifts exist - show additional shifts button
+          generateInitialButton.style.display = "none";
+          generateAdditionalButton.style.display = "inline-block";
+        }
+
+        if (dayShifts.length === 0) {
+          scheduleList.innerHTML =
+            '<div class="empty-state">אין משמרות מתוכננות ליום זה</div>';
+          return;
+        }
+
+        if (dayShifts.length === 0) {
+          scheduleList.innerHTML =
+            '<div class="empty-state">אין משמרות מתוכננות ליום זה</div>';
+          return;
+        }
+
+        const dayOfWeek = state.currentDate.getDay();
+        const isRotationDay = dayOfWeek === 1 || dayOfWeek === 4;
+
+        scheduleList.innerHTML = dayShifts
+          .map((shift) => {
+            const shiftClass = getShiftClass(shift);
+            const additionalClass = isRotationDay ? "rotation-day" : "";
+
+            // הוסף אינדיקציה על הקבוצות העובדות
+            let groupsIndicator = "";
+            let rotationIndicator = "";
+            if (shift.isRotationDay && shift.beforeRotation !== undefined) {
+              rotationIndicator = shift.beforeRotation
+                ? '<span style="font-size: 11px; color: #ff6b6b;"> לפני החלפה</span>'
+                : '<span style="font-size: 11px; color: #28a745;"> אחרי החלפה</span>';
+            }
+
+            // הכן את רשימת השומרים
+            let guardsHtml = "";
+            if (shift.guardSchedules && shift.guardSchedules.length > 0) {
+              // יש שעות מותאמות אישית
+              guardsHtml = shift.guardSchedules
+                .map((schedule) => {
+                  const guard = findGuard(schedule.guardId);
+                  const hasCustomHours =
+                    schedule.startTime !== shift.startTime ||
+                    schedule.endTime !== shift.endTime;
+
+                  let guardDisplay = guard.name;
+                  if (hasCustomHours) {
+                    guardDisplay += ` <span class="guard-hours">(${schedule.startTime}-${schedule.endTime})</span>`;
+                  }
+
+                  return `
+              <div class="shift-guard-row">
+                <span class="shift-guard ${guard.type} ${
+                    hasCustomHours ? "special-hours" : ""
+                  }">
+                  ${guardDisplay}
+                </span>
+              </div>
+            `;
+                })
+                .join("");
+            } else {
+              // שעות רגילות לכולם
+              guardsHtml = shift.guards
+                .map((guardId) => {
+                  const guard = findGuard(guardId);
+                  return `
+              <div class="shift-guard-row">
+                <span class="shift-guard ${guard.type}">
+                  ${guard.name}
+                </span>
+              </div>
+            `;
+                })
+                .join("");
+            }
+
+            return `
+        <div class="shift-item ${shiftClass} ${additionalClass}">
+          <div class="shift-actions">
+            <button class="icon-button" onclick="editShift('${shift.id}')">✏️</button>
+            <button class="icon-button" onclick="deleteShift('${shift.id}')">🗑️</button>
+          </div>
+          <div class="shift-time">
+            ${shift.startTime} - ${shift.endTime}
+            ${groupsIndicator}
+            ${rotationIndicator}
+          </div>
+          <div class="shift-guards">
+            ${guardsHtml}
+          </div>
+        </div>
+      `;
+          })
+          .join("");
+      }
+
+      function updateGuardsDisplay() {
+        updateRegularGuards();
+        updateReinforcementGuards();
+        //updateGroupStats();
+      }
+
+      function updateRegularGuards() {
+        const regularGuardsList = document.getElementById("regularGuardsList");
+        const currentWorkingGuards = getWorkingGuardsAtTime(new Date());
+
+        const sortedGuards = [...state.guards.regular].sort((a, b) => {
+          const aIsWorking = currentWorkingGuards.includes(a.id);
+          const bIsWorking = currentWorkingGuards.includes(b.id);
+
+          // Home guards (not working) come first
+          if (!aIsWorking && bIsWorking) return -1;
+          if (aIsWorking && !bIsWorking) return 1;
+
+          // If both have same status, sort by next rotation date (closest first)
+          if (
+            a.rotationConfig?.nextRotationDate &&
+            b.rotationConfig?.nextRotationDate
+          ) {
+            try {
+              const aDate = new Date(a.rotationConfig.nextRotationDate);
+              const bDate = new Date(b.rotationConfig.nextRotationDate);
+              return aDate - bDate; // Ascending order (closest date first)
+            } catch (e) {
+              console.error("Error comparing rotation dates:", e);
+              // Fallback to name sorting if dates are invalid
+              return a.name.localeCompare(b.name);
+            }
+          }
+
+          // If one guard has no rotation config, put them at the end
+          if (
+            !a.rotationConfig?.nextRotationDate &&
+            b.rotationConfig?.nextRotationDate
+          )
+            return 1;
+          if (
+            a.rotationConfig?.nextRotationDate &&
+            !b.rotationConfig?.nextRotationDate
+          )
+            return -1;
+
+          // If both have no rotation config, sort by name
+          return a.name.localeCompare(b.name);
+        });
+
+        regularGuardsList.innerHTML = sortedGuards
+          .map((guard) => {
+            const isWorking = currentWorkingGuards.includes(guard.id);
+
+            // Check if guard has valid rotation config
+            if (
+              !guard.rotationConfig ||
+              !guard.rotationConfig.nextRotationDate
+            ) {
+              return `
+      <div class="guard-item regular">
+    <span class="guard-name">${guard.name}</span>
+    <div class="guard-status">
+      <span style="color: red;">❌ תצורה חסרה</span>
+      <button class="icon-button" onclick="editRegularGuard(${guard.id})">✏️</button>
+      <button class="icon-button danger" onclick="deleteRegularGuard(${guard.id})">🗑️</button>
+    </div>
+      </div>
+    `;
+            }
+
+            let nextRotation;
+            try {
+              nextRotation = new Date(guard.rotationConfig.nextRotationDate);
+            } catch (e) {
+              console.error(
+                `Invalid date for guard ${guard.name}:`,
+                guard.rotationConfig.nextRotationDate
+              );
+              nextRotation = new Date(); // Fallback to today
+            }
+
+            return `
+    <div class="guard-item regular">
+      <span class="guard-name">${guard.name}</span>
+      <div class="guard-status">
+    <span class="status-badge ${isWorking ? "duty" : "home"}">
+      ${isWorking ? "בשמירה" : "בבית"}
+    </span>
+    <small>החלפה הבאה: ${nextRotation.toLocaleDateString("he-IL")}</small>
+    <button class="icon-button" onclick="editRegularGuard(${
+      guard.id
+    })">✏️</button>
+    <button class="icon-button danger" onclick="deleteRegularGuard(${
+      guard.id
+    })">🗑️</button>
+      </div>
+    </div>
+  `;
+          })
+          .join("");
+      }
+
+      function deleteRegularGuard(guardId) {
+        const guard = state.guards.regular.find((g) => g.id === guardId);
+        if (!guard) return;
+
+        // Check if guard is assigned to any shifts
+        const guardsShifts = state.shifts.filter(
+          (shift) =>
+            shift.guards.includes(guardId) ||
+            (shift.guardSchedules &&
+              shift.guardSchedules.some((gs) => gs.guardId === guardId))
+        );
+
+        let confirmMessage = `האם למחוק את השומר "${guard.name}"?`;
+
+        if (guardsShifts.length > 0) {
+          confirmMessage += `\n\nהשומר מוקצה ל-${guardsShifts.length} משמרות. המשמרות האלה יצטרכו עדכון.`;
+        }
+
+        if (confirm(confirmMessage)) {
+          // Remove guard from regular guards list
+          state.guards.regular = state.guards.regular.filter(
+            (g) => g.id !== guardId
+          );
+
+          // Remove guard from all shifts
+          state.shifts.forEach((shift) => {
+            // Remove from regular guards array
+            shift.guards = shift.guards.filter((gId) => gId !== guardId);
+
+            // Remove from guard schedules if exists
+            if (shift.guardSchedules) {
+              shift.guardSchedules = shift.guardSchedules.filter(
+                (gs) => gs.guardId !== guardId
+              );
+
+              // If no guards left in schedules, clear the array
+              if (shift.guardSchedules.length === 0) {
+                delete shift.guardSchedules;
+              }
+            }
+          });
+
+          // Remove guard from constraints
+          state.constraints = state.constraints.filter(
+            (c) => c.guardId !== guardId
+          );
+
+          // Rebuild rotation schedule
+          if (state.guards.regular.length > 0) {
+            initializeRotationSchedule();
+          } else {
+            state.rotationSchedule = [];
+          }
+
+          saveState();
+          updateDisplay();
+
+          alert(`השומר "${guard.name}" נמחק בהצלחה`);
+        }
+      }
+
+      function editRegularGuard(guardId) {
+        const guard = state.guards.regular.find((g) => g.id === guardId);
+        if (!guard) return;
+
+        // Ensure guard has rotation config
+        if (!guard.rotationConfig) {
+          guard.rotationConfig = {
+            guardingDays: 7,
+            homeDays: 3,
+            currentStatus: "guarding",
+            statusChangeDate: new Date().toISOString(),
+            nextRotationDate: findNextRotationDay(new Date()).toISOString(),
+          };
+        }
+
+        // Ensure all fields have valid values
+        const config = guard.rotationConfig;
+        const guardingDays = config.guardingDays || 7;
+        const homeDays = config.homeDays || 3;
+        const currentStatus = config.currentStatus || "guarding";
+
+        let nextRotationDate;
+        try {
+          nextRotationDate = config.nextRotationDate
+            ? new Date(config.nextRotationDate)
+            : findNextRotationDay(new Date());
+        } catch (e) {
+          nextRotationDate = findNextRotationDay(new Date());
+        }
+
+        const content = `
+    <div class="form-group">
+      <label>שם השומר</label>
+      <input type="text" id="editGuardName" value="${guard.name}">
+    </div>
+    <div class="form-group">
+      <label>סטטוס נוכחי</label>
+      <select id="editCurrentStatus">
+        <option value="guarding" ${
+          currentStatus === "guarding" ? "selected" : ""
+        }>בשמירה</option>
+        <option value="home" ${
+          currentStatus === "home" ? "selected" : ""
+        }>בבית</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>תאריך החלפה הבאה</label>
+      <input type="date" id="editNextRotation" value="${
+        nextRotationDate.toISOString().split("T")[0]
+      }">
+    </div>
+    <button onclick="saveRegularGuardEdit(${guardId})">שמור</button>
+  `;
+        showModal("ערוך שומר קבוע", content);
+      }
+
+      function saveRegularGuardEdit(guardId) {
+        const guard = state.guards.regular.find((g) => g.id === guardId);
+        if (!guard) return;
+
+        // Ensure guard has rotation config
+        if (!guard.rotationConfig) {
+          guard.rotationConfig = {};
+        }
+
+        guard.name = document.getElementById("editGuardName").value.trim();
+        guard.rotationConfig.guardingDays = 7;
+
+        // Get the manually set home days, but warn if it doesn't follow the rule
+        const manualHomeDays = 3;
+        const currentStatus =
+          document.getElementById("editCurrentStatus").value;
+        const newRotationDate = new Date(
+          document.getElementById("editNextRotation").value
+        );
+        const dayOfWeek = newRotationDate.getDay();
+
+        // Calculate expected home days based on rotation day
+        let expectedHomeDays;
+        if (currentStatus === "guarding") {
+          // They will go home on the selected date
+          expectedHomeDays = dayOfWeek === 4 ? 4 : 3;
+        } else {
+          // They are currently home - check when they went home
+          // For simplicity, we'll use the manual setting but validate it's reasonable
+          expectedHomeDays = manualHomeDays;
+        }
+
+        // Warn if manual setting doesn't match expected
+        if (
+          currentStatus === "guarding" &&
+          manualHomeDays !== expectedHomeDays
+        ) {
+          const dayName = dayOfWeek === 4 ? "חמישי" : "שני";
+          if (
+            !confirm(
+              `אזהרה: בחרת ${manualHomeDays} ימי בית ליום ${dayName}. לפי הכלל, ביום ${dayName} צריך להיות ${expectedHomeDays} ימי בית. האם להמשיך?`
+            )
+          ) {
+            return;
+          }
+        }
+
+        guard.rotationConfig.homeDays = manualHomeDays;
+        guard.rotationConfig.currentStatus = currentStatus;
+
+        newRotationDate.setHours(10, 0, 0, 0);
+        guard.rotationConfig.nextRotationDate = newRotationDate.toISOString();
+
+        // Update status change date if not set
+        if (!guard.rotationConfig.statusChangeDate) {
+          guard.rotationConfig.statusChangeDate = new Date().toISOString();
+        }
+
+        // Rebuild rotation schedule with new data
+        initializeRotationSchedule();
+
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      // Update settings display to include rotation days
+      function updateSettingsDisplay() {
+        document.getElementById("defaultStartTime").value =
+          state.settings.defaultStartTime;
+        document.getElementById("defaultShiftDuration").value =
+          state.settings.defaultShiftDuration;
+        document.getElementById("defaultGuardsPerShift").value =
+          state.settings.defaultGuardsPerShift;
+
+        // Update rotation days checkboxes
+        const rotationDaysContainer = document.getElementById(
+          "rotationDaysContainer"
+        );
+        if (rotationDaysContainer) {
+          const days = [
+            "ראשון",
+            "שני",
+            "שלישי",
+            "רביעי",
+            "חמישי",
+            "שישי",
+            "שבת",
+          ];
+          rotationDaysContainer.innerHTML = days
+            .map(
+              (day, index) => `
+            <label style="display: inline-block; margin-right: 15px;">
+              <input type="checkbox" name="rotationDays" value="${index}" 
+                ${state.settings.rotationDays.includes(index) ? "checked" : ""}>
+              ${day}
+            </label>
+          `
+            )
+            .join("");
+        }
+
+        // Update special days list
+        const specialDaysList = document.getElementById("specialDaysList");
+        if (state.settings.specialDays.length === 0) {
+          specialDaysList.innerHTML =
+            '<div class="empty-state">אין חריגים מוגדרים</div>';
+          return;
+        }
+
+        specialDaysList.innerHTML = state.settings.specialDays
+          .map(
+            (special, index) => `
+            <div class="constraint-item">
+              <div>
+                ${special.days.join(", ")} - ${special.guardsCount} שומרים<br>
+                <small>שעות: ${special.startTime || "00:00"} - ${
+              special.endTime || "23:59"
+            }</small>
+              </div>
+              <button class="icon-button" onclick="deleteSpecialDay(${index})">🗑️</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function saveSettings() {
+        state.settings.defaultStartTime =
+          document.getElementById("defaultStartTime").value;
+        state.settings.defaultShiftDuration = parseInt(
+          document.getElementById("defaultShiftDuration").value
+        );
+        state.settings.defaultGuardsPerShift = parseInt(
+          document.getElementById("defaultGuardsPerShift").value
+        );
+
+        // Save rotation days
+        const selectedRotationDays = Array.from(
+          document.querySelectorAll('input[name="rotationDays"]:checked')
+        ).map((input) => parseInt(input.value));
+
+        if (selectedRotationDays.length === 0) {
+          alert("יש לבחור לפחות יום אחד לרוטציה");
+          return;
+        }
+
+        state.settings.rotationDays = selectedRotationDays;
+
+        // Rebuild rotation schedule if rotation days changed
+        initializeRotationSchedule();
+
+        saveState();
+        updateDisplay();
+        alert("ההגדרות נשמרו בהצלחה");
+      }
+
+      // Update the selectGuardsForShiftFairlyWithAllShifts function to use individual guard status
+      function selectGuardsForShiftFairlyWithAllShifts(
+        dateStr,
+        startTime,
+        endTime,
+        guardsCount,
+        allShifts
+      ) {
+        const selectedGuards = [];
+        const currentShiftStart = new Date(dateStr + " " + startTime);
+
+        const currentDayOfWeek = currentShiftStart.getDay();
+        const isLastShiftBeforeRotation =
+          state.settings.rotationDays.includes(currentDayOfWeek) &&
+          startTime === "06:00";
+
+        // Get working guards at this time
+        const workingGuardIds = getWorkingGuardsAtTime(currentShiftStart);
+        const availableGuards = state.guards.regular.filter((g) =>
+          workingGuardIds.includes(g.id)
+        );
+
+        // Filter out guards with constraints
+        const filteredGuards = availableGuards.filter((guard) => {
+          const unavailableConstraint = state.constraints.find(
+            (c) =>
+              c.type === "unavailable" &&
+              c.guardId === guard.id &&
+              c.dates.some((d) => {
+                const [startHour] = startTime.split(":").map(Number);
+                const [endHour] = endTime.split(":").map(Number);
+                const crossesMidnight = endHour < startHour;
+
+                if (crossesMidnight) {
+                  const nextDate = new Date(dateStr);
+                  nextDate.setDate(nextDate.getDate() + 1);
+                  const nextDateStr = nextDate.toISOString().split("T")[0];
+
+                  return (
+                    (d.date === dateStr &&
+                      isTimeOverlapping(
+                        startTime,
+                        "24:00",
+                        d.startTime,
+                        d.endTime
+                      )) ||
+                    (d.date === nextDateStr &&
+                      isTimeOverlapping(
+                        "00:00",
+                        endTime,
+                        d.startTime,
+                        d.endTime
+                      ))
+                  );
+                }
+
+                return (
+                  d.date === dateStr &&
+                  isTimeOverlapping(startTime, endTime, d.startTime, d.endTime)
+                );
+              })
+          );
+
+          return !unavailableConstraint;
+        });
+
+        // Calculate when each guard last worked
+        const guardLastShiftTimes = {};
+        filteredGuards.forEach((guard) => {
+          guardLastShiftTimes[guard.id] = null;
+        });
+
+        allShifts.forEach((shift) => {
+          const shiftDate = new Date(shift.date + " " + shift.startTime);
+          if (shiftDate >= currentShiftStart) return;
+
+          shift.guards.forEach((guardId) => {
+            if (!guardLastShiftTimes.hasOwnProperty(guardId)) return;
+
+            const [shiftEndHour] = shift.endTime.split(":").map(Number);
+            const [shiftStartHour] = shift.startTime.split(":").map(Number);
+            const shiftCrossesMidnight = shiftEndHour < shiftStartHour;
+
+            let shiftEndTime = new Date(shift.date + " " + shift.endTime);
+            if (shiftCrossesMidnight) {
+              shiftEndTime.setDate(shiftEndTime.getDate() + 1);
+            }
+
+            if (shiftEndTime > currentShiftStart) return;
+
+            if (
+              guardLastShiftTimes[guardId] === null ||
+              shiftEndTime > guardLastShiftTimes[guardId]
+            ) {
+              guardLastShiftTimes[guardId] = shiftEndTime;
+            }
+          });
+        });
+
+        // Sort guards by who hasn't worked for the longest time
+        // Check for special priority condition
+        if (isLastShiftBeforeRotation) {
+          // Get guards who are going home today (on this rotation day)
+          const guardsGoingHomeToday = state.guards.regular.filter((guard) => {
+            try {
+              const nextRotation = new Date(
+                guard.rotationConfig.nextRotationDate
+              );
+              return (
+                nextRotation.toDateString() ===
+                  currentShiftStart.toDateString() &&
+                guard.rotationConfig.currentStatus === "guarding"
+              );
+            } catch (e) {
+              return false;
+            }
+          });
+
+          // Check if any of these guards haven't worked in the last 4 hours
+          const priorityGuards = [];
+          const regularGuards = [];
+
+          filteredGuards.forEach((guard) => {
+            const isGoingHomeToday = guardsGoingHomeToday.some(
+              (g) => g.id === guard.id
+            );
+
+            if (isGoingHomeToday) {
+              const lastShiftTime = guardLastShiftTimes[guard.id];
+              const fourHoursAgo = new Date(currentShiftStart);
+              fourHoursAgo.setHours(fourHoursAgo.getHours() - 4);
+
+              // If guard hasn't worked or last shift was more than 4 hours ago, prioritize them
+              if (lastShiftTime === null || lastShiftTime < fourHoursAgo) {
+                priorityGuards.push(guard);
+              } else {
+                regularGuards.push(guard);
+              }
+            } else {
+              regularGuards.push(guard);
+            }
+          });
+
+          // Sort priority guards by last shift time (longest rest first)
+          priorityGuards.sort((guardA, guardB) => {
+            const timeA = guardLastShiftTimes[guardA.id];
+            const timeB = guardLastShiftTimes[guardB.id];
+
+            if (timeA === null && timeB === null) return 0;
+            if (timeA === null) return -1;
+            if (timeB === null) return 1;
+
+            return timeA - timeB;
+          });
+
+          // Sort regular guards by last shift time
+          regularGuards.sort((guardA, guardB) => {
+            const timeA = guardLastShiftTimes[guardA.id];
+            const timeB = guardLastShiftTimes[guardB.id];
+
+            if (timeA === null && timeB === null) return 0;
+            if (timeA === null) return -1;
+            if (timeB === null) return 1;
+
+            return timeA - timeB;
+          });
+
+          // Combine arrays - priority guards first, then regular guards
+          filteredGuards.length = 0;
+          filteredGuards.push(...priorityGuards, ...regularGuards);
+        } else {
+          // Regular sorting when not the last shift before rotation
+          filteredGuards.sort((guardA, guardB) => {
+            const timeA = guardLastShiftTimes[guardA.id];
+            const timeB = guardLastShiftTimes[guardB.id];
+
+            if (timeA === null && timeB === null) return 0;
+            if (timeA === null) return -1;
+            if (timeB === null) return 1;
+
+            return timeA - timeB;
+          });
+        }
+
+        // Select guards up to the required count
+        let guardIndex = 0;
+        while (
+          selectedGuards.length < guardsCount &&
+          guardIndex < filteredGuards.length
+        ) {
+          const guard = filteredGuards[guardIndex];
+          selectedGuards.push({ id: guard.id, customHours: null });
+          guardIndex++;
+        }
+
+        return selectedGuards;
+      }
+
+      // Update generateSchedule function to use new guard selection
+      function generateSchedule() {
+        const daysAhead =
+          parseInt(document.getElementById("daysAhead").value) || 7;
+        closeModal();
+
+        // Use the latest shift date as the start date, or today if no shifts exist
+        let startDate;
+        if (state.shifts.length > 0) {
+          const latestShift = state.shifts.reduce((latest, shift) => {
+            const shiftDate = new Date(shift.date);
+            return shiftDate > new Date(latest.date) ? shift : latest;
+          }, state.shifts[0]);
+          console.log(
+            "Start generating from next day of latest shift date:",
+            latestShift.date
+          );
+          startDate = new Date(latestShift.date);
+          startDate.setDate(startDate.getDate() + 1);
+        } else {
+          startDate = new Date(state.currentDate);
+        }
+        const endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + daysAhead);
+
+        const newShifts = [];
+
+        // Create shifts for each day
+        for (
+          let date = new Date(startDate);
+          date < endDate;
+          date.setDate(date.getDate() + 1)
+        ) {
+          const dateStr = date.toISOString().split("T")[0];
+          const dayOfWeek = date.getDay();
+
+          const shiftsPerDay = Math.ceil(
+            24 / state.settings.defaultShiftDuration
+          );
+          let currentTime = state.settings.defaultStartTime;
+
+          for (let i = 0; i < shiftsPerDay; i++) {
+            const shiftDateTime = new Date(date);
+            const [hours, minutes] = currentTime.split(":").map(Number);
+            shiftDateTime.setHours(hours, minutes, 0, 0);
+
+            const endTime = addHours(
+              currentTime,
+              state.settings.defaultShiftDuration
+            );
+            const [endHour] = endTime.split(":").map(Number);
+            const crossesMidnight = endHour < hours;
+
+            const specialDay = getSpecialDaySettings(date, currentTime);
+            const guardsPerShift = specialDay
+              ? specialDay.guardsCount
+              : state.settings.defaultGuardsPerShift;
+
+            const allShifts = [...state.shifts, ...newShifts];
+
+            const selectedGuards = selectGuardsForShiftFairlyWithAllShifts(
+              dateStr,
+              currentTime,
+              endTime,
+              guardsPerShift,
+              allShifts
+            );
+
+            const shift = {
+              id: generateId(),
+              date: dateStr,
+              startTime: currentTime,
+              endTime: endTime,
+              guards: selectedGuards.map((g) => g.id),
+              isRotationDay: state.settings.rotationDays.includes(dayOfWeek),
+              crossesMidnight: crossesMidnight,
+            };
+
+            if (selectedGuards.some((g) => g.customHours)) {
+              shift.guardSchedules = selectedGuards.map((g) => ({
+                guardId: g.id,
+                startTime: g.customHours
+                  ? g.customHours.startTime
+                  : shift.startTime,
+                endTime: g.customHours ? g.customHours.endTime : shift.endTime,
+              }));
+            }
+
+            if (shift.isRotationDay) {
+              const timeInMinutes = hours * 60 + minutes;
+              shift.beforeRotation = timeInMinutes < 600;
+            }
+
+            newShifts.push(shift);
+
+            if (crossesMidnight && i < shiftsPerDay - 1) {
+              break;
+            }
+
+            currentTime = shift.endTime;
+          }
+        }
+
+        state.shifts = [...state.shifts, ...newShifts];
+        saveState();
+        updateDisplay();
+        showGenerationSummary(newShifts);
+      }
+
+      function findGuard(guardId) {
+        // First try regular guards
+        let guard = state.guards.regular.find((g) => g.id === guardId);
+        if (guard) return guard;
+
+        // Then try reinforcement guards
+        guard = state.guards.reinforcement.find((g) => g.id === guardId);
+        if (guard) return guard;
+
+        // Return a placeholder if guard not found
+        console.warn(`Guard with ID ${guardId} not found`);
+        return {
+          id: guardId,
+          name: `Unknown Guard (${guardId})`,
+          type: "unknown",
+        };
+      }
+
+      // Also add showGenerationSummary function that's referenced but missing
+      function showGenerationSummary(newShifts) {
+        const guardCounts = {};
+
+        // Count shifts per guard
+        newShifts.forEach((shift) => {
+          shift.guards.forEach((guardId) => {
+            const guard = findGuard(guardId);
+            if (!guardCounts[guard.name]) {
+              guardCounts[guard.name] = 0;
+            }
+            guardCounts[guard.name]++;
+          });
+        });
+
+        const summaryText = Object.entries(guardCounts)
+          .map(([name, count]) => `${name}: ${count} משמרות`)
+          .join("\n");
+
+        const content = `
+          <div class="form-group">
+            <label>נוצרו ${newShifts.length} משמרות חדשות</label>
+            <div class="export-format" style="max-height: 200px;">
+              ${summaryText}
+            </div>
+          </div>
+          <button onclick="closeModal()">סגור</button>
+        `;
+
+        showModal("סיכום יצירת משמרות", content);
+      }
+
+      function testIndividualRotation() {
+        console.clear();
+        console.log("=== Testing Individual Rotation System ===");
+
+        const testDates = [
+          new Date("2025-09-01 08:00"),
+          new Date("2025-09-01 12:00"),
+          new Date("2025-09-04 08:00"),
+          new Date("2025-09-04 12:00"),
+          new Date("2025-09-08 12:00"),
+        ];
+
+        testDates.forEach((testDate) => {
+          const workingGuardIds = getWorkingGuardsAtTime(testDate);
+          const workingGuards = state.guards.regular.filter((g) =>
+            workingGuardIds.includes(g.id)
+          );
+          const homeGuards = state.guards.regular.filter(
+            (g) => !workingGuardIds.includes(g.id)
+          );
+
+          console.log(
+            `${testDate.toLocaleDateString(
+              "he-IL"
+            )} ${testDate.toLocaleTimeString("he-IL")}:`
+          );
+          console.log(
+            `  Working (${workingGuards.length}): ${workingGuards
+              .map((g) => g.name)
+              .join(", ")}`
+          );
+          console.log(
+            `  Home (${homeGuards.length}): ${homeGuards
+              .map((g) => g.name)
+              .join(", ")}`
+          );
+          console.log("");
+        });
+
+        console.log("========================");
+      }
+
+      function updateReinforcementGuards() {
+        const reinforcementGuardsList = document.getElementById(
+          "reinforcementGuardsList"
+        );
+        reinforcementGuardsList.innerHTML = state.guards.reinforcement
+          .map(
+            (guard) => `
+                <div class="guard-item reinforcement">
+                    <span class="guard-name">${guard.name}</span>
+                    <div class="guard-status">
+                        <button class="icon-button" onclick="editReinforcementGuard(${guard.id})">✏️</button>
+                        <button class="icon-button" onclick="deleteReinforcementGuard(${guard.id})">🗑️</button>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      function updateGroupStats() {
+        const groupStats = document.getElementById("groupStats");
+        groupStats.innerHTML = [1, 2, 3]
+          .map((groupNum) => {
+            const groupGuards = state.guards.regular.filter(
+              (g) => g.group === groupNum
+            );
+            const shiftsCount = countGroupShifts(groupNum);
+            return `
+                    <div class="stat-card">
+                        <div class="stat-value">${shiftsCount}</div>
+                        <div class="stat-label">קבוצה ${groupNum} (${groupGuards.length})</div>
+                        <span class="group-indicator group-${groupNum}"></span>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function updateConstraintsDisplay() {
+        const constraintsList = document.getElementById("constraintsList");
+        if (state.constraints.length === 0) {
+          constraintsList.innerHTML =
+            '<div class="empty-state">אין אילוצים מוגדרים</div>';
+          return;
+        }
+
+        constraintsList.innerHTML = state.constraints
+          .map((constraint) => {
+            const guard = findGuard(constraint.guardId);
+            const typeText =
+              constraint.type === "unavailable" ? "לא זמין" : "שמירה מותאמת";
+            const className =
+              constraint.type === "unavailable" ? "unavailable" : "required";
+
+            return `
+                    <div class="constraint-item ${className}">
+                        <div>
+                            <strong>${guard.name}</strong> - ${typeText}<br>
+                            <small>${formatConstraintDates(constraint)}</small>
+                        </div>
+                        <button class="icon-button" onclick="deleteConstraint('${
+                          constraint.id
+                        }')">🗑️</button>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function formatConstraintDates(constraint) {
+        // בדוק אם זה אובייקט אילוץ או מערך תאריכים
+        let dates;
+
+        if (constraint && constraint.dates) {
+          // זה אובייקט אילוץ - קח את מערך התאריכים
+          dates = constraint.dates;
+        } else if (Array.isArray(constraint)) {
+          // זה כבר מערך תאריכים
+          dates = constraint;
+        } else {
+          return "אין תאריכים";
+        }
+
+        if (!dates || dates.length === 0) {
+          return "אין תאריכים";
+        }
+
+        return dates
+          .map((dateObj) => {
+            const date = new Date(dateObj.date);
+            const dateStr = date.toLocaleDateString("he-IL");
+
+            // אם יש שעות ספציפיות
+            if (dateObj.startTime && dateObj.endTime) {
+              return `${dateStr} (${dateObj.startTime}-${dateObj.endTime})`;
+            }
+
+            // אם זה כל היום
+            return dateStr;
+          })
+          .join(", ");
+      }
+
+      function getShiftClass(shift) {
+        const now = new Date();
+        const shiftDate = new Date(shift.date);
+        const [startHour, startMinute] = shift.startTime.split(":").map(Number);
+        const [endHour, endMinute] = shift.endTime.split(":").map(Number);
+
+        shiftDate.setHours(startHour, startMinute);
+        let shiftEndDate = new Date(shift.date);
+        shiftEndDate.setHours(endHour, endMinute);
+
+        // If shift crosses midnight, adjust end date
+        if (endHour < startHour) {
+          shiftEndDate.setDate(shiftEndDate.getDate() + 1);
+        }
+
+        if (shiftEndDate < now) return "past";
+        if (shiftDate <= now && shiftEndDate >= now) return "current";
+        return "future";
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substr(2);
+      }
+
+      function addHours(time, hours) {
+        const [h, m] = time.split(":").map(Number);
+        const totalMinutes = h * 60 + m + hours * 60;
+        const newHours = Math.floor(totalMinutes / 60) % 24;
+        const newMinutes = totalMinutes % 60;
+        return `${String(newHours).padStart(2, "0")}:${String(
+          newMinutes
+        ).padStart(2, "0")}`;
+      }
+
+      function isTimeInRange(time, startTime, endTime) {
+        const [h, m] = time.split(":").map(Number);
+        const [sh, sm] = startTime.split(":").map(Number);
+        const [eh, em] = endTime.split(":").map(Number);
+
+        const timeMinutes = h * 60 + m;
+        const startMinutes = sh * 60 + sm;
+        const endMinutes = eh * 60 + em;
+
+        return timeMinutes >= startMinutes && timeMinutes < endMinutes;
+      }
+
+      function countGuardShifts(guardId) {
+        return state.shifts.filter((shift) => shift.guards.includes(guardId))
+          .length;
+      }
+
+      function countGroupShifts(groupNum) {
+        const groupGuards = state.guards.regular
+          .filter((g) => g.group === groupNum)
+          .map((g) => g.id);
+        return state.shifts.filter((shift) =>
+          shift.guards.some((guardId) => groupGuards.includes(guardId))
+        ).length;
+      }
+
+      function getSpecialDaySettings(date, time) {
+        const dayOfWeek = date.getDay();
+        const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+        const dayName = days[dayOfWeek];
+
+        return state.settings.specialDays.find((special) => {
+          if (!special.days.includes(dayName)) return false;
+
+          // בדוק אם השעה בטווח
+          if (special.startTime && special.endTime) {
+            return isTimeInRange(time, special.startTime, special.endTime);
+          }
+
+          return true;
+        });
+      }
+
+      // Modal functions
+      function showModal(title, content) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").innerHTML = content;
+        document.getElementById("modal").classList.add("active");
+      }
+
+      function closeModal() {
+        document.getElementById("modal").classList.remove("active");
+      }
+
+      function showAddReinforcementModal() {
+        const content = `
+                <div class="form-group">
+                    <label>שם השומר</label>
+                    <input type="text" id="newGuardName" placeholder="הכנס שם שומר">
+                </div>
+                <button onclick="addReinforcementGuard()">הוסף</button>
+            `;
+        showModal("הוסף שומר מתגבר", content);
+      }
+
+      function addReinforcementGuard() {
+        const name = document.getElementById("newGuardName").value.trim();
+        if (!name) {
+          alert("אנא הכנס שם שומר");
+          return;
+        }
+
+        const newGuard = {
+          id: Math.max(...state.guards.reinforcement.map((g) => g.id), 100) + 1,
+          name: name,
+          type: "reinforcement",
+        };
+
+        state.guards.reinforcement.push(newGuard);
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      function showAddConstraintModal() {
+        const allGuards = [
+          ...state.guards.regular,
+          ...state.guards.reinforcement,
+        ];
+
+        // יצירת רשימת משמרות אפשריות
+        const possibleShifts = [];
+        let currentTime = state.settings.defaultStartTime;
+        const shiftsPerDay = Math.ceil(
+          24 / state.settings.defaultShiftDuration
+        );
+
+        for (let i = 0; i < shiftsPerDay; i++) {
+          const endTime = addHours(
+            currentTime,
+            state.settings.defaultShiftDuration
+          );
+          possibleShifts.push({
+            startTime: currentTime,
+            endTime: endTime,
+            label: `${currentTime} - ${endTime}`,
+          });
+          currentTime = endTime;
+        }
+
+        const content = `
+    <div class="form-group">
+      <label>בחר שומר</label>
+      <select id="constraintGuard">
+        ${allGuards
+          .map((g) => `<option value="${g.id}">${g.name}</option>`)
+          .join("")}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>סוג אילוץ</label>
+      <select id="constraintType">
+        <option value="unavailable">לא זמין</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>תאריך</label>
+      <input type="date" id="constraintDate">
+    </div>
+    <div class="form-group">
+      <label>בחר משמרות</label>
+      <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px; padding: 8px;">
+        ${possibleShifts
+          .map(
+            (shift, index) => `
+          <label style="display: block; padding: 4px 0;">
+            <input type="checkbox" name="constraintShifts" value="${index}" 
+              data-start="${shift.startTime}" data-end="${shift.endTime}">
+            ${shift.label}
+          </label>
+        `
+          )
+          .join("")}
+      </div>
+      <small style="color: #666; margin-top: 4px; display: block;">
+        ניתן לבחור מספר משמרות
+      </small>
+    </div>
+    <button onclick="addConstraint()">הוסף אילוץ</button>
+  `;
+        showModal("הוסף אילוץ", content);
+      }
+
+      function addConstraint() {
+        const guardId = parseInt(
+          document.getElementById("constraintGuard").value
+        );
+        const type = document.getElementById("constraintType").value;
+        const date = document.getElementById("constraintDate").value;
+
+        if (!date) {
+          alert("אנא בחר תאריך");
+          return;
+        }
+
+        // קבל את המשמרות שנבחרו
+        const selectedShifts = Array.from(
+          document.querySelectorAll('input[name="constraintShifts"]:checked')
+        );
+
+        if (selectedShifts.length === 0) {
+          alert("אנא בחר לפחות משמרת אחת");
+          return;
+        }
+
+        // מצא את טווח השעות הכולל
+        const allStartTimes = selectedShifts.map(
+          (input) => input.dataset.start
+        );
+        const allEndTimes = selectedShifts.map((input) => input.dataset.end);
+
+        // מיזוג משמרות רצופות
+        const mergedShifts = [];
+        selectedShifts.forEach((input) => {
+          const startTime = input.dataset.start;
+          const endTime = input.dataset.end;
+
+          // בדוק אם זו משמרת רצופה למשמרת קיימת
+          const lastShift = mergedShifts[mergedShifts.length - 1];
+          if (lastShift && lastShift.endTime === startTime) {
+            // הרחב את המשמרת האחרונה
+            lastShift.endTime = endTime;
+          } else {
+            // הוסף משמרת חדשה
+            mergedShifts.push({ startTime, endTime });
+          }
+        });
+
+        // צור אילוץ לכל טווח שעות ממוזג
+        mergedShifts.forEach((shift) => {
+          const existingConstraint = state.constraints.find(
+            (c) => c.guardId === guardId && c.type === type
+          );
+
+          if (existingConstraint) {
+            // הוסף לאילוץ קיים
+            existingConstraint.dates.push({
+              date: date,
+              startTime: shift.startTime,
+              endTime: shift.endTime,
+            });
+          } else {
+            // צור אילוץ חדש
+            const constraint = {
+              id: generateId(),
+              guardId: guardId,
+              type: type,
+              dates: [
+                {
+                  date: date,
+                  startTime: shift.startTime,
+                  endTime: shift.endTime,
+                },
+              ],
+            };
+            state.constraints.push(constraint);
+          }
+        });
+
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      function deleteConstraint(id) {
+        if (confirm("האם למחוק אילוץ זה?")) {
+          state.constraints = state.constraints.filter((c) => c.id !== id);
+          saveState();
+          updateDisplay();
+        }
+      }
+
+      function showSpecialDayModal() {
+        const content = `
+        <div class="form-group">
+            <label>בחר ימים</label>
+            <div>
+                ${["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]
+                  .map(
+                    (day) => `
+                    <label>
+                        <input type="checkbox" name="specialDays" value="${day}"> ${day}
+                    </label><br>
+                `
+                  )
+                  .join("")}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>שעת התחלה</label>
+            <input type="time" id="specialStartTime" value="06:00">
+        </div>
+        <div class="form-group">
+            <label>שעת סיום</label>
+            <input type="time" id="specialEndTime" value="22:00">
+        </div>
+        <div class="form-group">
+            <label>מספר שומרים</label>
+            <input type="number" id="specialGuardsCount" value="1" min="1" max="4">
+        </div>
+        <button onclick="addSpecialDay()">הוסף</button>
+    `;
+        showModal("הוסף חריג לימים מסוימים", content);
+      }
+
+      function addSpecialDay() {
+        const checkedDays = Array.from(
+          document.querySelectorAll('input[name="specialDays"]:checked')
+        ).map((input) => input.value);
+
+        if (checkedDays.length === 0) {
+          alert("אנא בחר לפחות יום אחד");
+          return;
+        }
+
+        const specialDay = {
+          days: checkedDays,
+          startTime: document.getElementById("specialStartTime").value,
+          endTime: document.getElementById("specialEndTime").value,
+          guardsCount: parseInt(
+            document.getElementById("specialGuardsCount").value
+          ),
+        };
+
+        state.settings.specialDays.push(specialDay);
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      function deleteSpecialDay(index) {
+        if (confirm("האם למחוק חריג זה?")) {
+          state.settings.specialDays.splice(index, 1);
+          saveState();
+          updateDisplay();
+        }
+      }
+
+      function editShift(shiftId) {
+        const shift = state.shifts.find((s) => s.id === shiftId);
+        if (!shift) return;
+
+        const allGuards = [
+          ...state.guards.regular,
+          ...state.guards.reinforcement,
+        ];
+        const guardSchedules =
+          shift.guardSchedules ||
+          shift.guards.map((gId) => ({
+            guardId: gId,
+            startTime: shift.startTime,
+            endTime: shift.endTime,
+          }));
+
+        const content = `
+                <div class="form-group">
+                    <label>שעת התחלה כללית</label>
+                    <input type="time" id="editStartTime" value="${
+                      shift.startTime
+                    }">
+                </div>
+                <div class="form-group">
+                    <label>שעת סיום כללית</label>
+                    <input type="time" id="editEndTime" value="${
+                      shift.endTime
+                    }">
+                </div>
+                <div class="form-group">
+                    <label>שומרים ושעות אישיות</label>
+                    <div id="guardSchedulesList">
+                        ${allGuards
+                          .map((guard) => {
+                            const schedule = guardSchedules.find(
+                              (s) => s.guardId === guard.id
+                            );
+                            const isSelected = !!schedule;
+                            return `
+                                <div class="guard-edit-row">
+                                    <input type="checkbox" name="editGuards" value="${
+                                      guard.id
+                                    }" 
+                                        ${isSelected ? "checked" : ""} 
+                                        onchange="toggleGuardSchedule(${
+                                          guard.id
+                                        })">
+                                    <label style="flex: 1; margin: 0;">${
+                                      guard.name
+                                    }</label>
+                                    <div class="time-inputs" id="times-${
+                                      guard.id
+                                    }" style="${
+                              isSelected ? "" : "display: none;"
+                            }">
+                                        <input type="time" id="start-${
+                                          guard.id
+                                        }" value="${
+                              schedule ? schedule.startTime : shift.startTime
+                            }">
+                                        <input type="time" id="end-${
+                                          guard.id
+                                        }" value="${
+                              schedule ? schedule.endTime : shift.endTime
+                            }">
+                                    </div>
+                                </div>
+                            `;
+                          })
+                          .join("")}
+                    </div>
+                </div>
+                <button onclick="saveShiftEdit('${shiftId}')">שמור</button>
+            `;
+        showModal("ערוך משמרת", content);
+      }
+
+      function toggleGuardSchedule(guardId) {
+        const timeInputs = document.getElementById(`times-${guardId}`);
+        const checkbox = document.querySelector(
+          `input[name="editGuards"][value="${guardId}"]`
+        );
+        timeInputs.style.display = checkbox.checked ? "" : "none";
+      }
+
+      function saveShiftEdit(shiftId) {
+        const shift = state.shifts.find((s) => s.id === shiftId);
+        if (!shift) return;
+
+        shift.startTime = document.getElementById("editStartTime").value;
+        shift.endTime = document.getElementById("editEndTime").value;
+
+        const selectedGuards = Array.from(
+          document.querySelectorAll('input[name="editGuards"]:checked')
+        );
+        shift.guardSchedules = selectedGuards.map((input) => {
+          const guardId = parseInt(input.value);
+          return {
+            guardId: guardId,
+            startTime: document.getElementById(`start-${guardId}`).value,
+            endTime: document.getElementById(`end-${guardId}`).value,
+          };
+        });
+
+        shift.guards = shift.guardSchedules.map((s) => s.guardId);
+
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      function deleteShift(shiftId) {
+        if (confirm("האם למחוק משמרת זו?")) {
+          state.shifts = state.shifts.filter((s) => s.id !== shiftId);
+          saveState();
+          updateDisplay();
+        }
+      }
+
+      function editReinforcementGuard(guardId) {
+        const guard = state.guards.reinforcement.find((g) => g.id === guardId);
+        if (!guard) return;
+
+        const content = `
+                <div class="form-group">
+                    <label>שם השומר</label>
+                    <input type="text" id="editGuardName" value="${guard.name}">
+                </div>
+                <button onclick="saveReinforcementEdit(${guardId})">שמור</button>
+            `;
+        showModal("ערוך שומר מתגבר", content);
+      }
+
+      function saveReinforcementEdit(guardId) {
+        const guard = state.guards.reinforcement.find((g) => g.id === guardId);
+        if (!guard) return;
+
+        guard.name = document.getElementById("editGuardName").value.trim();
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+
+      function deleteReinforcementGuard(guardId) {
+        if (confirm("האם למחוק שומר זה?")) {
+          state.guards.reinforcement = state.guards.reinforcement.filter(
+            (g) => g.id !== guardId
+          );
+          saveState();
+          updateDisplay();
+        }
+      }
+
+      function showAddRegularGuardModal() {
+        const content = `
+    <div class="form-group">
+      <label>שם השומר</label>
+      <input type="text" id="newRegularGuardName" placeholder="הכנס שם שומר">
+    </div>
+    <div class="form-group">
+      <label>ימי שמירה</label>
+      <input type="number" id="newGuardingDays" value="7" min="1" max="14">
+    </div>
+    <div class="form-group">
+      <label>ימי בית</label>
+      <input type="number" id="newHomeDays" value="3" min="1" max="7">
+    </div>
+    <div class="form-group">
+      <label>סטטוס התחלתי</label>
+      <select id="newCurrentStatus">
+        <option value="guarding">בשמירה</option>
+        <option value="home">בבית</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>תאריך החלפה הבאה</label>
+      <input type="date" id="newNextRotation">
+    </div>
+    <button onclick="addRegularGuard()">הוסף שומר</button>
+  `;
+
+        // Set default next rotation date
+        const nextRotation = findNextRotationDay(new Date());
+        const defaultDate = nextRotation.toISOString().split("T")[0];
+
+        showModal("הוסף שומר קבוע", content);
+
+        // Set the default date after modal is shown
+        setTimeout(() => {
+          document.getElementById("newNextRotation").value = defaultDate;
+        }, 100);
+      }
+
+      function addRegularGuard() {
+        const name = document
+          .getElementById("newRegularGuardName")
+          .value.trim();
+        const guardingDays = parseInt(
+          document.getElementById("newGuardingDays").value
+        );
+        const homeDays = parseInt(document.getElementById("newHomeDays").value);
+        const currentStatus = document.getElementById("newCurrentStatus").value;
+        const nextRotationDate =
+          document.getElementById("newNextRotation").value;
+
+        if (!name) {
+          alert("אנא הכנס שם שומר");
+          return;
+        }
+
+        if (!nextRotationDate) {
+          alert("אנא בחר תאריך החלפה הבאה");
+          return;
+        }
+
+        // Check if name already exists
+        const existingGuard = state.guards.regular.find(
+          (g) => g.name.toLowerCase() === name.toLowerCase()
+        );
+        if (existingGuard) {
+          alert("שומר עם שם זה כבר קיים");
+          return;
+        }
+
+        // Validate rotation date is on a rotation day
+        const rotationDate = new Date(nextRotationDate);
+        const dayOfWeek = rotationDate.getDay();
+
+        if (!state.settings.rotationDays.includes(dayOfWeek)) {
+          const rotationDayNames = state.settings.rotationDays.map((d) => {
+            const days = [
+              "ראשון",
+              "שני",
+              "שלישי",
+              "רביעי",
+              "חמישי",
+              "שישי",
+              "שבת",
+            ];
+            return days[d];
+          });
+
+          if (
+            !confirm(
+              `התאריך שנבחר אינו יום רוטציה. ימי הרוטציה הם: ${rotationDayNames.join(
+                ", "
+              )}. האם להמשיך?`
+            )
+          ) {
+            return;
+          }
+        }
+
+        // Validate home days based on rotation day (if they're going home)
+        if (currentStatus === "guarding") {
+          const expectedHomeDays = dayOfWeek === 4 ? 4 : 3;
+          if (homeDays !== expectedHomeDays) {
+            const dayName = dayOfWeek === 4 ? "חמישי" : "שני";
+            if (
+              !confirm(
+                `לפי הכלל, ביום ${dayName} צריך להיות ${expectedHomeDays} ימי בית. בחרת ${homeDays}. האם להמשיך?`
+              )
+            ) {
+              return;
+            }
+          }
+        }
+
+        // Create new guard
+        const newGuard = {
+          id: Math.max(...state.guards.regular.map((g) => g.id), 0) + 1,
+          name: name,
+          type: "regular",
+          rotationConfig: {
+            guardingDays: guardingDays,
+            homeDays: homeDays,
+            currentStatus: currentStatus,
+            statusChangeDate: new Date().toISOString(),
+            nextRotationDate: new Date(
+              nextRotationDate + "T10:00:00"
+            ).toISOString(),
+          },
+        };
+
+        state.guards.regular.push(newGuard);
+
+        // Rebuild rotation schedule with new guard
+        initializeRotationSchedule();
+
+        saveState();
+        updateDisplay();
+        closeModal();
+
+        alert(`השומר "${name}" נוסף בהצלחה`);
+      }
+
+      function saveState() {
+        try {
+          const stateToSave = {
+            ...state,
+            currentDate: state.currentDate.toISOString(),
+          };
+          localStorage.setItem(
+            "guardManagementState",
+            JSON.stringify(stateToSave)
+          );
+        } catch (e) {
+          console.error("Failed to save state:", e);
+        }
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem("guardManagementState");
+          if (saved) {
+            const loadedState = JSON.parse(saved);
+            Object.assign(state, loadedState);
+            state.currentDate = new Date(state.currentDate);
+
+            // Ensure guards array exists
+            if (!state.guards) {
+              state.guards = { regular: [], reinforcement: [] };
+            }
+            if (!state.guards.regular) {
+              state.guards.regular = [];
+            }
+            if (!state.guards.reinforcement) {
+              state.guards.reinforcement = [];
+            }
+
+            // Ensure settings exist
+            if (!state.settings) {
+              state.settings = {
+                defaultStartTime: "02:00",
+                defaultShiftDuration: 4,
+                defaultGuardsPerShift: 2,
+                specialDays: [],
+                rotationDays: [1, 4],
+              };
+            }
+
+            console.log("State loaded successfully");
+          }
+        } catch (e) {
+          console.error("Failed to load state:", e);
+          // Reset to default state if loading fails
+          state.guards = { regular: [], reinforcement: [] };
+          state.shifts = [];
+          state.constraints = [];
+          state.settings = {
+            defaultStartTime: "02:00",
+            defaultShiftDuration: 4,
+            defaultGuardsPerShift: 2,
+            specialDays: [],
+            rotationDays: [1, 4],
+          };
+          state.currentDate = new Date();
+          state.rotationSchedule = [];
+        }
+      }
+
+      // Initialize on load
+      document.addEventListener("DOMContentLoaded", init);
+
+      // Add keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+          return;
+
+        switch (e.key) {
+          case "ArrowLeft":
+            if (
+              document.getElementById("schedule").classList.contains("active")
+            ) {
+              previousDay();
+            }
+            break;
+          case "ArrowRight":
+            if (
+              document.getElementById("schedule").classList.contains("active")
+            ) {
+              nextDay();
+            }
+            break;
+          case "c":
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              quickCopyToWhatsApp("day");
+            }
+            break;
+        }
+      });
+
+      // Auto-refresh rotation status every minute
+      setInterval(() => {
+        if (document.getElementById("schedule").classList.contains("active")) {
+          checkRotationDay();
+          updateRotationStatus();
+        }
+      }, 60000);
+
+      // Show current groups for debugging
+      window.addEventListener("load", () => {
+        // Enable debug mode by adding ?debug=true to URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("debug") === "true") {
+          document.getElementById("debugInfo").style.display = "block";
+        }
+      });
+    </script>
+  </body>
+</html>
